@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Static checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check JavaScript syntax
+        run: |
+          node --check source/app.js
+          node --check extension/app.js
+      - name: Check Python syntax
+        run: python3 -m py_compile source/build.py
+      - name: Validate extension manifest
+        run: python3 -m json.tool extension/manifest.json > /dev/null
+      - name: Check entry points exist
+        run: |
+          test -f index.html
+          test -f extension/popup.html
+          test -f extension/dashboard.html
