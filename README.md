@@ -1,46 +1,54 @@
 # Faultline
 
 [![CI](https://github.com/Aayush0966/faultLine/actions/workflows/ci.yml/badge.svg)](https://github.com/Aayush0966/faultLine/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License](https://img.shields.io/badge/license-MIT-17674d)](LICENSE)
 
-A web traffic failure simulator for exploring how an interface behaves under
-latency, timeouts, HTTP errors and offline states. It ships as a standalone
-dashboard and an unpacked Chromium extension UI.
+Test how a website handles slow APIs, HTTP failures and interrupted connections. Faultline pairs a Chromium extension with a local report viewer. No account or backend is required.
 
-**Live demo:** https://faultline-blond.vercel.app
+## Start in Chrome
 
-![Faultline dashboard](docs/Faultline-Dark.png)
+1. Download the extension ZIP from the built website and extract it, or use the repository's `extension/` directory directly.
+2. Open `chrome://extensions`, enable **Developer mode**, select **Load unpacked** and choose the directory containing `manifest.json`. Use Chrome 118 or later.
+3. Open a development or staging site you control. Click Faultline, choose **Monitor only** and start recording. Reload the page or reproduce a problem.
+4. Select **Open dashboard**, filter requests and open a row for diagnostic details. Export before starting another session.
 
-> [!WARNING]
-> **Work in progress.** Faultline is not complete yet. There are known issues,
-> rough edges and missing pieces that will be fixed over time. The current
-> version simulates faults with sample data only — it does not intercept real
-> network traffic yet.
+## Daily checks
 
-## Preview
+| Mode         | Behavior                                                                               | Check                                                               |
+| ------------ | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Monitor only | Records completed same-origin requests                                                 | Broken assets, failed requests, slow responses, oversized transfers |
+| Latency      | Delays dispatch by 0.5, 1, 2 or 5 seconds                                              | Progress indicators, duplicate actions and stale results            |
+| HTTP error   | Returns 400, 401, 403, 404, 408, 409, 422, 429, 500, 502, 503 or 504 with a JSON error | Session expiry, rate limits, fallbacks and retry                    |
+| Timeout      | Waits three seconds and fails the request                                              | Recovery after a stalled API call                                   |
+| Offline      | Fails the request as disconnected                                                      | Lost input, error messages and reconnect behavior                   |
 
-Open `index.html` in a browser, or use the live demo above.
+Faults apply to **same-origin fetch and XHR GET requests** matching a literal path prefix in one selected tab. The default `/` matches every path. Use `/api/` to narrow it. Write methods, document navigations and third-party APIs are outside fault scope. Offline affects matching requests only. It does not toggle the device network or navigator.onLine. Service workers and caches may satisfy a request without interception.
 
-To preview the extension UI, open `chrome://extensions`, enable Developer
-mode, choose **Load unpacked**, and select the `extension` folder.
+Stop from the popup, dashboard or Chrome debugger banner. Recording ends after the chosen duration, on leaving the origin or on debugger disconnect. Opening DevTools can interrupt recording. Verify recovery by repeating the action after stopping.
 
-The popup and dashboard simulate latency, timeouts, HTTP errors and offline
-states with sample data. They do not read tabs, intercept traffic, or send
-network requests.
+## Review reports
 
-## Layout
+Open the website dashboard and choose a HAR exported from the Network panel in DevTools, or import a Faultline JSON export. Files are read in that tab. The limits are 25 MiB and 10,000 entries. Use a sanitized HAR and keep the original private.
 
-- `index.html` — standalone dashboard (self-contained, fonts inlined)
-- `extension/` — Chromium extension UI (`manifest.json`, popup, dashboard)
-- `source/` — dashboard source (`app.js`, `main.css`) and the generator script
-- `docs/` — screenshots
+The dashboard flags HTTP errors, network failures, requests taking at least 1 s and transfers of at least 1 MiB. Slow and large counts may overlap. Deliberate tests are counted separately. HAR size falls back to response body size when transfer size is unavailable. Timing and status cannot detect an incorrect response body.
 
-## Contributing
+## Permissions and data
 
-Anyone can contribute. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and
-the checks CI runs.
+- **activeTab** identifies the tab selected by clicking the extension.
+- **debugger** lets Faultline observe network events and pause matching requests. Chrome shows a banner while attached. The permission is powerful. Use a dedicated test profile and tabs you control.
+- **storage** keeps the latest 1,000 completed requests in browser session memory. Starting a new recording, clearing the report or restarting the browser removes that history.
 
-## Licence
+Faultline processes network events locally. Reports contain origin, path (up to 512 characters), method, resource type, status, timing, byte count, network error and test label. Headers, cookies, bodies, query strings and fragments are excluded. Hostnames and paths can still identify people or projects. Review copied issues and exported JSON before sharing.
 
-MIT — see [LICENSE](LICENSE). Bundled font licences are in
-`extension/LICENSES.txt`.
+## Build the website
+
+Python 3.9+ is sufficient for the static build. Run from the repository root.
+
+```sh
+python3 source/build.py
+python3 -m http.server 8000 --bind 127.0.0.1 --directory public
+```
+
+Open [localhost:8000](http://127.0.0.1:8000). Deploy the generated `public/` directory, including `faultline.zip`. The Vercel configuration builds this directory automatically.
+
+See [contributing](CONTRIBUTING.md) for tests and architecture. [MIT license](LICENSE) · [Font licenses](extension/LICENSES.txt)
