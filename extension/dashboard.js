@@ -164,6 +164,9 @@ function reset() {
   $("#order").value = "latest"
   select("All")
   $("#detail").close()
+  $("#copy").onclick = null
+  $("#info").replaceChildren()
+  text("#endpoint", "")
   text("#error", "")
 }
 for (const button of $("#filters").children) button.onclick = () => select(button.textContent)
@@ -217,8 +220,9 @@ if (ext) {
   )
   $("#stop").onclick = () => request("stop").catch(fail)
   function update(report = {}) {
-    if (!report.rows?.length || (active?.end !== report.active?.end && report.active)) reset()
+    const fresh = !report.rows?.length || (active?.end !== report.active?.end && report.active)
     ;({ rows = [], active, reason } = report)
+    if (fresh) reset()
     render()
   }
   chrome.storage.session.onChanged.addListener(({ report }) => {
