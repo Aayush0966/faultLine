@@ -6,6 +6,23 @@ const path = require("node:path")
 const os = require("node:os")
 const assert = require("node:assert/strict")
 
+// Browser helpers often keep idle controls hidden with a stylesheet inside a shadow root.
+async function overlayVisible(page) {
+  return page.evaluate(() => {
+    const host = document.body.appendChild(document.createElement("div"))
+    const shadow = host.attachShadow({ mode: "open" })
+    const style = document.createElement("style")
+    style.textContent = ".idle { display: none }"
+    const control = document.createElement("button")
+    control.className = "idle"
+    control.textContent = "Microphone"
+    shadow.append(style, control)
+    const visible = control.getClientRects().length > 0
+    host.remove()
+    return visible
+  })
+}
+
 async function main() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "faultline-"))
   const ext = path.join(tmp, "extension")
@@ -64,7 +81,16 @@ async function main() {
         name + " overflow",
       )
     }
+    // Apply deployed headers to the website only. The tab under test must still be able to fetch.
+    const headers = require("../vercel.json").headers[0].headers
+    await page.route("**/*", async (route) => {
+      if (!route.request().isNavigationRequest()) return route.continue()
+      const response = await route.fetch()
+      const overrides = Object.fromEntries(headers.map(({ key, value }) => [key, value]))
+      await route.fulfill({ response, headers: { ...response.headers(), ...overrides } })
+    })
     await page.goto(origin)
+    console.log("Overlay visible under deployed policy:", await overlayVisible(page))
     await capture(page, "home")
     await page.click("#theme")
     await page.setViewportSize({ width: 390, height: 844 })
