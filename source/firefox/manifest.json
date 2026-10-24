@@ -1,0 +1,13 @@
+{
+  "manifest_version": 2,
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "faultline@lowkeybuilds.dev",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": { "required": ["none"] }
+    }
+  },
+  "permissions": ["activeTab", "storage", "webRequest", "webRequestBlocking"],
+  "optional_permissions": ["http://*/*", "https://*/*"],
+  "background": { "scripts": ["core.js", "background.js"], "persistent": true }
+}

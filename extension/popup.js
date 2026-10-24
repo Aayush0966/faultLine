@@ -1,3 +1,4 @@
+let siteGranted = false
 let tab,
   origin,
   active,
@@ -20,12 +21,14 @@ function choose(key) {
   $("#delays").hidden = key !== "delay"
   $("#scope").hidden = key === "watch"
   $("#path").disabled = key === "watch"
-  const note =
+  let note =
     key === "watch"
       ? "Record this origin without changing traffic. Reload after starting to capture page load."
       : "Only matching same-origin GET calls via fetch or XHR. " +
         (key === "timeout" ? "Fails after 3 seconds. " : "") +
         "Use a test site you control."
+  if (firefox && key === "http")
+    note = "Current page only. Applies to matching fetch GET calls until reload. XHR is unchanged."
   $("#hint").textContent = note + (count ? " Starting replaces the last report." : "")
   $("#start").replaceChildren(icon("play"), key === "watch" ? "Start monitoring" : "Start test")
 }
@@ -55,6 +58,12 @@ async function send(action, extra) {
   $("#error").textContent = ""
   $("#start").disabled = $("#stop").disabled = true
   try {
+    if (firefox && !siteGranted && action === "start") {
+      const origins = [Faultline.hostPattern(origin)]
+      if (!(await api.permissions.request({ origins })))
+        throw Error("Allow site access to start recording.")
+      siteGranted = true
+    }
     await request(action, extra)
   } catch (e) {
     $("#error").textContent = e.message
@@ -77,16 +86,18 @@ $("#setup").onsubmit = (e) => {
   })
 }
 $("#stop").onclick = () => send("stop")
-$("#open").onclick = () => chrome.tabs.create({ url: chrome.runtime.getURL("dashboard.html") })
+$("#open").onclick = () => api.tabs.create({ url: api.runtime.getURL("dashboard.html") })
 async function init() {
-  ;[tab] = await chrome.tabs.query({ active: true, currentWindow: true })
+  ;[tab] = await api.tabs.query({ active: true, currentWindow: true })
   try {
     origin = Faultline.target(tab.url).origin
   } catch {}
-  chrome.storage.session.onChanged.addListener(({ report }) => {
+  if (firefox && origin)
+    siteGranted = await api.permissions.contains({ origins: [Faultline.hostPattern(origin)] })
+  api.storage.session.onChanged.addListener(({ report }) => {
     if (report) render(report.newValue)
   })
-  render((await chrome.storage.session.get("report")).report)
+  render((await api.storage.session.get("report")).report)
   setInterval(tick, 500)
 }
 init().catch((e) => ($("#error").textContent = e.message))

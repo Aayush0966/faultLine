@@ -225,10 +225,10 @@ if (ext) {
     if (fresh) reset()
     render()
   }
-  chrome.storage.session.onChanged.addListener(({ report }) => {
+  api.storage.session.onChanged.addListener(({ report }) => {
     if (report) update(report.newValue)
   })
-  chrome.storage.session
+  api.storage.session
     .get("report")
     .then((data) => update(data.report))
     .catch(fail)
