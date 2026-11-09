@@ -19,7 +19,7 @@ finished = threading.Event()
 class Site(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path.startswith("/checks?"):
-            self.server.result = unquote(self.path.split("?",1)[1])
+            self.server.result = unquote(self.path.split("?", 1)[1])
             self.send_response(200)
             self.end_headers()
             finished.set()
@@ -68,7 +68,8 @@ def run():
                 meta["permissions"].append("http://127.0.0.1/*")
                 meta["background"]["scripts"].append("launch.js")
                 origin = f"http://{HOST}:{site.server_port}/"
-                dest.writestr("launch.js", 'browser.tabs.create({url:browser.runtime.getURL("check.html") + "#' + origin + '"})')
+                launch = 'browser.tabs.create({url:browser.runtime.getURL("check.html") + "#' + origin + '"})'
+                dest.writestr("launch.js", launch)
                 for name in source.namelist():
                     if name != "manifest.json":
                         dest.writestr(name, source.read(name))
