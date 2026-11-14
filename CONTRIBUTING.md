@@ -7,7 +7,8 @@ Use a development profile and test against a local site you control. Keep person
 - `index.html` is the landing page. Run the build before testing the download.
 - `extension/` is loadable directly. The popup configures a session and the Manifest V3 worker owns the debugger. The dashboard reads session storage inside Chrome and accepts local report files on the web.
 - `extension/core.js` contains request matching, validation and reporting rules. The site and extension use the same dashboard, styles, fonts and script files.
-- `source/build.py` copies the public assets and packages the extension. Update its allowlist when adding a file.
+- `source/firefox/` contains Firefox’s browser-specific manifest fields, WebRequest backend and HTTP test script. The build adds the shared UI, icons and version.
+- `source/build.py` copies the public assets and packages both extensions. Update its allowlist when adding a file.
 
 ## Verify a change
 
@@ -17,6 +18,7 @@ Use Node 22 or later and Python 3.9 or later.
 node --test tests/*.test.js
 python3 source/build.py
 python3 -m zipfile -t public/faultline.zip
+python3 -m zipfile -t public/faultline-firefox.zip
 ```
 
 For Chromium integration checks, install the test tools locally.
@@ -28,5 +30,14 @@ node tests/browser.cjs
 ```
 
 The test serves a loopback fixture and extracts the built ZIP into a temporary directory and runs the extension with access to that host. This allows headless Chrome to read the tab URL without a toolbar click. The packaged manifest has no persistent host permissions. Screenshots go to `artifacts/`.
+
+For Firefox checks, install Firefox Desktop and geckodriver, then run the following commands in a Python virtual environment.
+
+```sh
+python3 -m pip install selenium==4.38.0
+python3 tests/firefox.py
+```
+
+The test loads the built archive in a disposable profile. A second copy adds a test runner and permission for the local fixture. Before release, check the real permission prompt from the toolbar, including denial and revocation.
 
 Before releasing, load the packaged extension in Chrome and start from a real toolbar click. Verify stop, navigation, tab close and debugger cancellation. Check light and dark themes, keyboard navigation and a narrow dashboard. Confirm a scoped fault leaves POST and unrelated GET requests unchanged.

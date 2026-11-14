@@ -1065,3 +1065,10 @@ progress {
     transition: none !important;
   }
 }
+
+#install code {
+  overflow-wrap: anywhere;
+}
+#install ol {
+  margin-top: 16px;
+}
