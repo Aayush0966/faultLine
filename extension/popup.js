@@ -41,6 +41,7 @@ function render(report = {}) {
   active = report.active
   count = report.rows?.length || 0
   $("#state").textContent = active ? "Recording" : report.reason || "Selected tab"
+  $("#scan").disabled = !origin || (!!active && active.tabId !== tab?.id)
   $("#host").textContent = active?.origin || origin || "No website selected"
   $("#setup").hidden = !!active || !origin
   $("#running").hidden = !active
@@ -86,12 +87,28 @@ $("#setup").onsubmit = (e) => {
   })
 }
 $("#stop").onclick = () => send("stop")
+$("#scan").onclick = async () => {
+  const button = $("#scan")
+  button.disabled = true
+  $("#error").textContent = ""
+  button.replaceChildren(icon("scan"), "Checking…")
+  try {
+    await checkTab(tab.id, origin)
+    await api.tabs.create({ url: api.runtime.getURL("check.html") })
+  } catch (error) {
+    $("#error").textContent = error.message
+  } finally {
+    button.disabled = false
+    button.replaceChildren(icon("scan"), "Check page")
+  }
+}
 $("#open").onclick = () => api.tabs.create({ url: api.runtime.getURL("dashboard.html") })
 async function init() {
   ;[tab] = await api.tabs.query({ active: true, currentWindow: true })
   try {
     origin = Faultline.target(tab.url).origin
   } catch {}
+  $("#scan").disabled = !origin
   if (firefox && origin)
     siteGranted = await api.permissions.contains({ origins: [Faultline.hostPattern(origin)] })
   api.storage.session.onChanged.addListener(({ report }) => {

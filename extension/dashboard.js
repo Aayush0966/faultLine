@@ -38,6 +38,21 @@ function showRows() {
       accepts(r, filter) &&
       [address(r), r.method, r.type, r.status, r.error, r.test].join(" ").toLowerCase().includes(q),
   )
+  const stats = Faultline.latency(visible)
+  $("#latency").hidden = !stats
+  if (stats)
+    text(
+      "#latency",
+      "Median " +
+        duration(stats.median) +
+        "   ·   P95 " +
+        duration(stats.p95) +
+        "   ·   Slowest " +
+        duration(stats.worst) +
+        "   ·   " +
+        number(stats.count) +
+        " timed, excluding tests",
+    )
   visible
     .reverse()
     .sort((a, b) =>
@@ -212,11 +227,12 @@ async function read(file) {
   }
 }
 if (ext) {
+  $("#checksLink").hidden = false
   $("#brand").href = "dashboard.html"
   $("#setupLink").hidden = true
   text(
     "#guideText",
-    "Start recording with the popup on your site. Reload or repeat the action. Only same-origin traffic appears here. Export before starting another recording. The latest 1,000 requests stay in this browser session.",
+    "Use Check page for speed and layout, or start recording for live traffic. Reload or repeat the action. Only same-origin traffic appears here. Export before starting another recording. The latest 1,000 requests stay in this browser session.",
   )
   $("#stop").onclick = () => request("stop").catch(fail)
   function update(report = {}) {

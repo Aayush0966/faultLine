@@ -1072,3 +1072,265 @@ progress {
 #install ol {
   margin-top: 16px;
 }
+/* Page checks */
+.popupTools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+.popupTools #open {
+  margin: 0;
+}
+.popupTools button {
+  padding-inline: 8px;
+}
+#scan {
+  color: var(--mint);
+  background: var(--tint);
+}
+.inspection .panel {
+  padding: 26px 30px;
+  margin: 18px 0;
+  animation: enter 0.4s var(--ease);
+}
+.inspection h2 {
+  font-size: 23px;
+}
+.inspection .row {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.inspection .row span,
+.inspection .row strong {
+  font: 13px var(--mono);
+  color: var(--muted);
+}
+.inspection #route {
+  font-family: var(--mono);
+}
+.inspection .panel p {
+  font-size: 14px;
+}
+#timings {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+  margin: 22px 0;
+}
+#timings div {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+#timings strong {
+  display: block;
+  font-size: clamp(22px, 2.25vw, 32px);
+  letter-spacing: -0.04em;
+}
+#timings small {
+  font: 11px var(--mono);
+  color: var(--muted);
+}
+#timings .over {
+  border-color: color-mix(in srgb, var(--gold) 60%, transparent);
+}
+.over strong,
+.over {
+  color: var(--gold);
+}
+#findings,
+#waterfall {
+  margin-top: 16px;
+}
+#findings:empty,
+#waterfall:empty {
+  margin: 0;
+}
+.finding {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  animation: none;
+}
+.finding:hover {
+  transform: none;
+  border-color: var(--line);
+}
+.finding:last-child {
+  padding-bottom: 0;
+}
+.finding div {
+  min-width: 0;
+}
+.finding h3 {
+  font-size: 16px;
+  margin: 0;
+}
+.finding p {
+  margin: 6px 0;
+}
+.finding code {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+#waterfall details {
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 0;
+}
+#waterfall summary {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) 35% 80px;
+  align-items: center;
+  gap: 16px;
+  font: 13px var(--mono);
+}
+#waterfall summary:before {
+  content: "";
+  border: solid var(--muted);
+  border-width: 0 1px 1px 0;
+  width: 6px;
+  height: 6px;
+  transform: rotate(-45deg);
+  transition: transform 0.2s;
+}
+#waterfall details[open] summary:before {
+  transform: rotate(45deg);
+}
+#waterfall summary > span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#waterfall details[open] summary > span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#waterfall summary strong {
+  text-align: right;
+}
+#waterfall p:empty {
+  display: none;
+}
+.bar,
+.key {
+  display: flex;
+  align-items: center;
+}
+.bar {
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--lift);
+}
+.bar span {
+  height: 100%;
+}
+.key {
+  gap: 16px;
+  flex-wrap: wrap;
+  color: var(--muted);
+}
+.key span {
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  gap: 5px;
+}
+.key span:before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+.wait,
+.key span:first-child:before {
+  background: var(--mint);
+}
+.transfer,
+.key span:nth-child(2):before {
+  background: var(--gold);
+}
+.unknown,
+.key span:last-child:before {
+  background: var(--muted);
+}
+#noCheck a {
+  margin: 16px auto 0;
+  width: fit-content;
+}
+@media (max-width: 920px) {
+  #timings {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+}
+@media (max-width: 640px) {
+  .inspection .panel {
+    padding: 18px;
+  }
+  .inspection .panel .row {
+    gap: 6px;
+  }
+  #timings {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  #timings div {
+    padding: 10px;
+  }
+  .finding {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  #waterfall summary {
+    grid-template-columns: 10px minmax(0, 1fr) 65px;
+    gap: 8px;
+  }
+  .bar {
+    grid-row: 2;
+    grid-column: 2/-1;
+  }
+}
+#latency {
+  font: 12px/1.7 var(--mono);
+  padding: 0 24px 16px;
+}
+#selfCheck {
+  padding: 0;
+  color: var(--mint);
+  font-weight: 550;
+  background: none;
+  border: 0;
+  margin-top: auto;
+  min-height: 0;
+  flex-direction: row-reverse;
+}
+#selfCheck:hover {
+  color: var(--ink);
+}
+@media (max-width: 520px) {
+  nav.wrap:has(#checksLink:not([hidden])) {
+    gap: 4px;
+  }
+  #checksLink {
+    padding-inline: 6px;
+    margin-left: 0;
+    font-size: 12px;
+  }
+  #checksLink + #help {
+    padding-inline: 5px;
+    font-size: 12px;
+  }
+  #latency {
+    padding-inline: 14px;
+  }
+}
