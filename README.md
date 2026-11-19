@@ -3,7 +3,7 @@
 [![CI](https://github.com/Aayush0966/faultLine/actions/workflows/ci.yml/badge.svg)](https://github.com/Aayush0966/faultLine/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-MIT-17674d)](LICENSE)
 
-Test how a website handles slow APIs, HTTP failures and interrupted connections. Faultline pairs Chrome and Firefox extensions with a local report viewer. No account or backend is required.
+Measure page speed, find layout problems and test recovery from slow APIs, HTTP failures and interrupted connections. Faultline pairs Chrome and Firefox extensions with a local report viewer. No account or backend is required.
 
 ![Faultline website in dark mode](docs/home.jpg)
 
@@ -21,6 +21,17 @@ Test how a website handles slow APIs, HTTP failures and interrupted connections.
 3. Click Faultline on a site you control. Select **Monitor only**, start recording and allow access to that site. Open the dashboard to inspect live requests.
 
 The unsigned build is temporary. Load it again after a browser restart. A permanent installation requires a [Mozilla-signed package](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/).
+
+## Check a page
+
+Click **Check page** in the popup. This reads the current tab without starting a recording or requesting additional files. You can also run **Check this page** on the homepage to measure Faultline’s own load.
+
+- **Page speed** shows time to first byte, first contentful paint, largest contentful paint, cumulative layout shift and window load. Values describe a single visit and may change while content is still loading. A dash means a measurement is unavailable. The [Web Vitals](https://web.dev/articles/vitals) targets are useful for triage.
+- **Layout and images** flags horizontal overflow, clipped text, broken images, missing alternative text, oversized images and small controls. **Show on page** scrolls to the element and briefly outlines it. Resize the original tab and use **Check again** to inspect another width. Confirm each finding visually.
+- **Slowest resources** lists up to ten requests from the browser’s resource timing buffer. Click a bar for timings. Time before the first byte can include queuing, DNS, connection setup and server work. Some cross-origin resources expose only their total duration. This measures page requests, not internet bandwidth.
+- **Save report** downloads a text file. Scan results are separate from network recordings. Clear them separately using the trash button.
+
+Checks cover up to 3,000 elements in the main document’s light DOM and show the first 40 findings. They do not inspect iframes or closed shadow roots. A page check reflects any active network tests and any earlier activity still in the timing buffer. For a clean baseline, stop tests and reload before scanning.
 
 ## Daily checks
 
@@ -42,6 +53,8 @@ Stop from the popup, dashboard or Chrome debugger banner. Recording ends after t
 
 Open the website dashboard and choose a HAR exported from the Network panel in DevTools, or import a Faultline JSON export. Files are read in that tab. The limits are 25 MiB and 10,000 entries. Use a sanitized HAR and keep the original private.
 
+The network dashboard shows median, 95th percentile and slowest durations for the filtered requests with known timings, excluding deliberate tests. P95 uses the nearest rank, so with a small sample it can equal the maximum.
+
 The dashboard flags HTTP errors, network failures, requests taking at least 1 s and transfers of at least 1 MiB. Slow and large counts may overlap. Deliberate tests are counted separately. HAR size falls back to response body size when transfer size is unavailable. Timing and status cannot detect an incorrect response body.
 
 ![A local recording with a failed request](docs/dashboard.jpg)
@@ -56,6 +69,7 @@ The dashboard flags HTTP errors, network failures, requests taking at least 1 s 
 ## Permissions and data
 
 - **activeTab** identifies the tab selected by clicking the extension.
+- **scripting** runs the page check and optional element highlight in the selected tab. The latest page check stays in session storage. It includes viewport dimensions, structural selectors, measurements and resource hosts and paths. It excludes page text, entered values, query strings and fragments.
 - **webRequest** and **webRequestBlocking** let Firefox observe and control matching requests. Firefox requests permission for the selected host when you start. The permission may cover other ports, but the recorder checks the exact origin and tab. Revoke site access from the extension’s permissions in Firefox.
 - **debugger** lets Faultline observe network events and pause matching requests. Chrome shows a banner while attached. The permission is powerful. Use a dedicated test profile and tabs you control.
 - **storage** keeps the latest 1,000 completed requests in browser session memory. Starting a new recording, clearing the report or restarting the browser removes that history.

@@ -70,14 +70,14 @@ def run():
                 meta["permissions"].append("http://127.0.0.1/*")
                 meta["background"]["scripts"].append("launch.js")
                 origin = f"http://{HOST}:{site.server_port}/"
-                launch = 'browser.tabs.create({url:browser.runtime.getURL("check.html") + "#' + origin + '"})'
+                launch = 'browser.tabs.create({url:browser.runtime.getURL("runner.html") + "#' + origin + '"})'
                 dest.writestr("launch.js", launch)
                 for name in source.namelist():
                     if name != "manifest.json":
                         dest.writestr(name, source.read(name))
                 dest.writestr("manifest.json", json.dumps(meta))
-                dest.writestr("check.html", '<body><script src="check.js"></script></body>')
-                dest.write("tests/firefox-check.js", "check.js")
+                dest.writestr("runner.html", '<body><script src="runner.js"></script></body>')
+                dest.write("tests/firefox-check.js", "runner.js")
             driver.install_addon(str(package), temporary=True)
             assert finished.wait(60), "No result received from Firefox"
             print("Firefox test", site.result)
