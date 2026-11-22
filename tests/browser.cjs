@@ -120,8 +120,13 @@ async function main() {
       const img = new Image(64, 64)
       img.src = "/broken?private=one"
       document.body.append(img)
-      await fetch("/slow?private=two")
+      const response = await fetch("/slow?private=two")
+      await response.text()
     })
+    // Resource timing is published after the response body finishes.
+    await target.waitForFunction(() =>
+      performance.getEntriesByName(location.origin + "/slow?private=two", "resource").length > 0,
+    )
     const openCheck = context.waitForEvent("page")
     await popup.click("#scan")
     const check = await openCheck
@@ -131,7 +136,8 @@ async function main() {
     assert.ok(result.timing.load > 0 && result.timing.ttfb >= 0)
     assert.ok(result.findings.some((f) => f.key === "overflow"))
     assert.ok(result.findings.some((f) => f.key === "broken"))
-    assert.ok(result.slow >= 1 && result.resources[0].wait >= 1000)
+    const slow = result.resources.find((r) => r.address === "/slow")
+    assert.ok(result.slow >= 1 && slow?.wait >= 1000, JSON.stringify(result.resources))
     assert.ok(!JSON.stringify(result).includes("private"))
     await check
       .locator(".finding")
