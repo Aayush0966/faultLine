@@ -10,6 +10,7 @@
     />
     <link rel="icon" href="extension/mark.svg" />
     <link rel="stylesheet" href="extension/main.css" />
+    <script defer src="extension/scan.js"></script>
     <script defer src="extension/ui.js"></script>
   </head>
   <body>
@@ -25,10 +26,7 @@
       <section class="landscape hero">
         <div class="eyebrow"><i></i> Browser testing toolkit</div>
         <h1>Find the cracks<br /><em>before you ship.</em></h1>
-        <p>
-          See which requests fail, slow down an API, and check how your site recovers. In one Chrome or
-          Firefox tab.
-        </p>
+        <p>Measure page speed, spot layout problems and test how your site handles a slow or broken API.</p>
         <div class="actions">
           <a class="btn primary" href="#install" data-icon="download">Get the extension</a>
           <a class="btn glass" href="extension/dashboard.html"
@@ -38,8 +36,18 @@
       </section>
       <section id="checks">
         <div class="eyebrow">01 &nbsp; / &nbsp; Daily checks</div>
-        <h2>What happens when a request fails?</h2>
+        <h2>What’s slowing your site down?</h2>
         <div class="cards">
+          <article>
+            <span data-icon="scan"></span>
+            <h3>Check the page</h3>
+            <p>
+              Measure this visit’s load time, largest paint and layout shifts. Look for clipped content and
+              oversized images.
+            </p>
+            <button id="selfCheck" data-icon="next">Check this page</button>
+            <p role="alert" id="checkError" hidden></p>
+          </article>
           <article>
             <span data-icon="watch"></span>
             <h3>Inspect traffic</h3>
@@ -50,19 +58,10 @@
             <a href="extension/dashboard.html">Analyze a HAR file <span data-icon="next"></span></a>
           </article>
           <article>
-            <span data-icon="delay"></span>
-            <h3>Slow down an API</h3>
-            <p>
-              Delay GET requests by up to five seconds. Look for stuck spinners, flickering content and
-              duplicate clicks.
-            </p>
-            <a href="#install">Set up a test <span data-icon="next"></span></a>
-          </article>
-          <article>
             <span data-icon="http"></span>
             <h3>Check recovery</h3>
             <p>
-              Return a 429 or 503, force a timeout or drop a connection. Stop the test and try the same
+              Delay an API call, return an HTTP error or drop a connection. Stop the test and try the same
               action again.
             </p>
             <a href="#guide">Read the checklist <span data-icon="next"></span></a>
@@ -117,6 +116,14 @@
         </div>
         <div>
           <details open>
+            <summary>How do I find a layout problem?</summary>
+            <p>
+              Open your site in Chrome or Firefox. Choose <strong>Check page</strong> in Faultline, then
+              <strong>Show on page</strong> beside a finding. Resize the site and check again to compare
+              different widths. The button above checks this homepage only.
+            </p>
+          </details>
+          <details>
             <summary>How do I run a safe test?</summary>
             <p>
               Use a development or staging tab. Start monitoring, reload and repeat the flow. Export the

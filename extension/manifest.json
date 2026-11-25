@@ -2,9 +2,9 @@
   "manifest_version": 3,
   "minimum_chrome_version": "118",
   "name": "Faultline",
-  "version": "1.1.0",
-  "description": "Inspect a tab’s network requests and test how your web app handles delays, HTTP errors, timeouts and connection loss.",
-  "permissions": ["activeTab", "debugger", "storage"],
+  "version": "1.2.0",
+  "description": "Measure page speed, find layout problems and test how your site handles slow or failed requests.",
+  "permissions": ["activeTab", "scripting", "debugger", "storage"],
   "background": { "service_worker": "worker.js" },
   "icons": {
     "16": "icon16.png",
