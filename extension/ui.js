@@ -1,8 +1,11 @@
 const $ = (selector) => document.querySelector(selector)
 const firefox = location.protocol === "moz-extension:"
-const ext = firefox || location.protocol === "chrome-extension:"
 const api = firefox ? globalThis.browser : globalThis.chrome
 const paths = {
+  chrome:
+    "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 8h9M8.5 14 4 6.2M15.5 14 11 22",
+  firefox:
+    "M7 4c-1 3 1 5 3 6L8 6l5 1c0-2 1-4 3-5-1 4 6 5 6 11a10 10 0 0 1-20-1c0-2 1-5 2-6v4M8 11c-2 4 3 8 7 5 2-2 1-4 0-5 0 2-4 2-5 0",
   scan: "M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5m0-3h18",
   moon: "M21 13A9 9 0 1 1 11 3a8 8 0 0 0 10 10Z",
   sun: "M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0",
@@ -43,7 +46,7 @@ function theme(value) {
   toggle.setAttribute("aria-label", toggle.title)
 }
 document.querySelectorAll("[data-icon]").forEach((el) => el.prepend(icon(el.dataset.icon)))
-let initial = "dark"
+let initial = document.documentElement.dataset.theme
 try {
   initial = localStorage.theme || initial
 } catch {}
@@ -68,14 +71,3 @@ async function request(action, extra = {}) {
 
 const firefoxInstall = $("#firefox-install")
 if (firefoxInstall && navigator.userAgent.includes("Firefox/")) firefoxInstall.open = true
-
-if ($("#selfCheck"))
-  $("#selfCheck").onclick = () => {
-    try {
-      sessionStorage.setItem("pageCheck", JSON.stringify(scanPage(location.origin)))
-      location.assign("extension/check.html")
-    } catch {
-      $("#checkError").hidden = false
-      $("#checkError").textContent = "Allow session storage to check this page."
-    }
-  }

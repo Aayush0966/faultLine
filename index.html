@@ -1,87 +1,118 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Faultline · Browser testing for web developers</title>
     <meta
       name="description"
-      content="Inspect real network requests, test failure states in one browser tab and review HAR files locally."
+      content="Check page speed, catch layout problems and test how your site handles failed requests. A local developer extension for Chrome and Firefox."
     />
     <link rel="icon" href="extension/mark.svg" />
     <link rel="stylesheet" href="extension/main.css" />
-    <script defer src="extension/scan.js"></script>
+    <link rel="stylesheet" href="site.css" />
     <script defer src="extension/ui.js"></script>
+    <script defer src="terrain.js"></script>
   </head>
   <body>
     <header>
-      <nav class="wrap">
+      <nav class="wrap" aria-label="Main">
         <a class="brand" href="./"><img src="extension/mark.svg" alt="" />Faultline</a>
-        <a class="navlink" href="#checks">Checks</a><a class="navlink" href="#install">Setup</a>
+        <a class="navlink" href="#checks">Features</a>
+        <a class="navlink" href="#install">Installation</a>
+        <a class="navlink" href="#guide">FAQ</a>
         <button id="theme" class="square"></button>
-        <a class="btn" href="extension/dashboard.html">Dashboard <span data-icon="arrow"></span></a>
+        <a class="btn" href="#install">Get extension <span data-icon="arrow"></span></a>
       </nav>
     </header>
-    <main class="wrap home">
-      <section class="landscape hero">
-        <div class="eyebrow"><i></i> Browser testing toolkit</div>
-        <h1>Find the cracks<br /><em>before you ship.</em></h1>
-        <p>Measure page speed, spot layout problems and test how your site handles a slow or broken API.</p>
-        <div class="actions">
-          <a class="btn primary" href="#install" data-icon="download">Get the extension</a>
-          <a class="btn glass" href="extension/dashboard.html"
-            >Open dashboard <span data-icon="next"></span
-          ></a>
+    <main>
+      <section class="hero">
+        <div class="map">
+          <canvas aria-hidden="true"></canvas>
+          <div class="pin paint">
+            <span>First content <b id="paint">—</b></span>
+          </div>
+          <div class="pin load">
+            <span>Window load <b id="load">—</b></span>
+          </div>
+          <div class="pin resources">
+            <span>Resources <b id="resources">—</b></span>
+          </div>
+          <div class="legend"><i></i>Measured on this page</div>
+        </div>
+        <div class="wrap">
+          <div class="eyebrow" data-icon="watch">Browser testing toolkit</div>
+          <h1>Find the cracks<br />before you <em>ship.</em></h1>
+          <p>
+            Spot layout issues, measure page speed and test how your site handles slow or failed requests.
+          </p>
+          <div class="actions">
+            <a class="btn primary" href="#install" data-browser="chrome" data-icon="chrome"
+              >Get for Chrome</a
+            >
+            <a class="btn" href="#install" data-browser="firefox" data-icon="firefox">Get for Firefox</a>
+          </div>
+          <small data-icon="lock">Runs locally. No account required.</small>
         </div>
       </section>
-      <section id="checks">
-        <div class="eyebrow">01 &nbsp; / &nbsp; Daily checks</div>
-        <h2>What’s slowing your site down?</h2>
-        <div class="cards">
-          <article>
-            <span data-icon="scan"></span>
-            <h3>Check the page</h3>
-            <p>
-              Measure this visit’s load time, largest paint and layout shifts. Look for clipped content and
-              oversized images.
-            </p>
-            <button id="selfCheck" data-icon="next">Check this page</button>
-            <p role="alert" id="checkError" hidden></p>
-          </article>
-          <article>
-            <span data-icon="watch"></span>
-            <h3>Inspect traffic</h3>
-            <p>
-              Record a user journey. Find broken assets, requests over a second and downloads of 1 MiB or
-              more.
-            </p>
-            <a href="extension/dashboard.html">Analyze a HAR file <span data-icon="next"></span></a>
-          </article>
-          <article>
-            <span data-icon="http"></span>
-            <h3>Check recovery</h3>
-            <p>
-              Delay an API call, return an HTTP error or drop a connection. Stop the test and try the same
-              action again.
-            </p>
-            <a href="#guide">Read the checklist <span data-icon="next"></span></a>
-          </article>
-        </div>
+      <section id="checks" class="wrap" aria-label="Features">
+        <article>
+          <div class="diagram">
+            <span data-icon="delay"></span
+            ><svg viewBox="0 0 110 36" aria-hidden="true">
+              <path d="M1 30h108M1 18h108M1 6h108" class="axis" />
+              <path d="M1 29h14l6-10 5 6 7-15 9 19h14l8-8 4 5 10-23 10 26h21" />
+            </svg>
+          </div>
+          <h2>Page speed</h2>
+          <p>
+            See when the first content appears and which files keep visitors waiting. Separate server delays
+            from download time.
+          </p>
+        </article>
+        <article>
+          <div class="diagram">
+            <span data-icon="scan"></span
+            ><svg viewBox="0 0 110 36" aria-hidden="true">
+              <path class="axis" d="M6 1v34M63 1v34M99 1v34M0 5h110M0 31h110" />
+              <path d="M6 5h46v26H6zM63 5h21v26H63zM92 12h12v19H92z" />
+            </svg>
+          </div>
+          <h2>Layout checks</h2>
+          <p>
+            Find clipped text, broken images and elements that spill off the screen. Jump straight to the
+            problem on your page.
+          </p>
+        </article>
+        <article>
+          <div class="diagram">
+            <span data-icon="watch"></span
+            ><svg viewBox="0 0 110 36" aria-hidden="true">
+              <path class="axis" d="M6 1v34M30 1v34M54 1v34M78 1v34M102 1v34" />
+              <path stroke-width="3" d="M6 6h32M23 14h40M54 22h22M66 30h36" />
+            </svg>
+          </div>
+          <h2>Network testing</h2>
+          <p>
+            Record requests in one tab. Delay an API, trigger a timeout or return a 500 to check your
+            loading and recovery states.
+          </p>
+        </article>
       </section>
-      <section id="install" class="split">
+      <section id="install" class="split wrap">
         <div>
-          <div class="eyebrow">02 &nbsp; / &nbsp; Setup</div>
-          <h2>Get the extension</h2>
-          <p>For desktop browsers. Choose your browser to see the steps.</p>
+          <div class="eyebrow">01 / Installation</div>
+          <h2>Bring Faultline<br />to your browser.</h2>
+          <p>Choose your desktop browser to get started.</p>
         </div>
         <div>
           <details name="browser" id="chrome-install" open>
-            <summary>Chrome 118+</summary>
+            <summary><span data-icon="chrome"></span> Chrome <small>118+</small></summary>
             <ol>
-              <li>Extract the ZIP to a folder you’ll keep.</li>
-              <li>Open <code>chrome://extensions</code> and enable <strong>Developer mode</strong>.</li>
+              <li>Download and extract the ZIP into a folder you’ll keep.</li>
+              <li>Visit <code>chrome://extensions</code> and enable <strong>Developer mode</strong>.</li>
               <li>
-                Click <strong>Load unpacked</strong> and choose the folder containing
+                Choose <strong>Load unpacked</strong> and select the folder containing
                 <code>manifest.json</code>.
               </li>
             </ol>
@@ -90,18 +121,17 @@
             >
           </details>
           <details name="browser" id="firefox-install">
-            <summary>Firefox 140+</summary>
+            <summary><span data-icon="firefox"></span> Firefox <small>140+</small></summary>
             <ol>
-              <li>Download the Firefox ZIP. Leave it zipped.</li>
+              <li>Download the Firefox ZIP and leave it zipped.</li>
               <li>
-                Open <code>about:debugging#/runtime/this-firefox</code> and click
+                Visit <code>about:debugging#/runtime/this-firefox</code> and click
                 <strong>Load Temporary Add-on</strong>.
               </li>
               <li>
                 Choose <code>faultline-firefox.zip</code>. This unsigned build lasts until you restart
                 Firefox.
               </li>
-              <li>Open your test site, start monitoring and allow access to that site.</li>
             </ol>
             <a class="btn primary" href="faultline-firefox.zip" download data-icon="download"
               >Download for Firefox</a
@@ -109,60 +139,58 @@
           </details>
         </div>
       </section>
-      <section id="guide" class="split">
+      <section id="guide" class="split wrap">
         <div>
-          <div class="eyebrow">03 &nbsp; / &nbsp; Field guide</div>
-          <h2>Test a real flow</h2>
+          <div class="eyebrow">02 / FAQ</div>
+          <h2>Using Faultline.</h2>
         </div>
         <div>
           <details open>
-            <summary>How do I find a layout problem?</summary>
+            <summary>How do I check my site?</summary>
             <p>
-              Open your site in Chrome or Firefox. Choose <strong>Check page</strong> in Faultline, then
-              <strong>Show on page</strong> beside a finding. Resize the site and check again to compare
-              different widths. The button above checks this homepage only.
+              Open a site you control, click Faultline and choose <strong>Check page</strong>. Use
+              <strong>Show on page</strong> to highlight a finding. Resize the original tab and check again
+              to test another width.
             </p>
           </details>
           <details>
-            <summary>How do I run a safe test?</summary>
+            <summary>Where do I review requests?</summary>
             <p>
-              Use a development or staging tab. Start monitoring, reload and repeat the flow. Export the
-              baseline before starting a new session. Choose a fault and narrow the path to a read endpoint
-              such as <code>/api/catalog</code>. Only same-origin fetch and XHR GET requests matching that
-              prefix are changed. In Firefox, HTTP error tests apply to the current page’s fetch calls only
-              and stop on reload.
+              Choose <strong>Monitor only</strong>, start recording and reproduce the problem. Open
+              <strong>Dashboard</strong> in the extension to inspect requests. You can also import a HAR or
+              a saved Faultline report there.
             </p>
           </details>
           <details>
-            <summary>What should I check?</summary>
+            <summary>Which requests can I change?</summary>
             <p>
-              Check that progress is visible during a delay. Try a 401 for sign-in, 429 for rate limiting
-              and 500 for server errors. Try Offline to interrupt matching calls. Check that input survives,
-              focus reaches the error and retry works after you stop.
+              Test on a development or staging site. Choose a path like <code>/api/catalog</code>. Faultline
+              only changes matching same-origin fetch and XHR GET requests in the selected tab. In Firefox,
+              HTTP error tests affect the current page’s fetch calls only and stop on reload.
             </p>
           </details>
           <details>
             <summary>Why does Chrome show a debugger banner?</summary>
             <p>
-              Faultline uses Chrome’s debugger permission for one tab at a time. Stop from the popup,
-              dashboard or Chrome banner. Changing origins ends the session. Opening DevTools may disconnect
-              it.
+              Faultline uses Chrome’s debugger to observe and change requests. Stop from the popup,
+              dashboard or Chrome banner. Leaving the origin ends monitoring. Opening DevTools may
+              disconnect it.
             </p>
           </details>
           <details>
             <summary>Where does my data go?</summary>
             <p>
-              Reports stay in your browser. Extension history lasts until the next recording, clearing or
-              browser restart. The website reads exported reports and HAR files locally. Review paths for
-              private information before sharing.
+              Reports stay in your browser. A new recording replaces the previous one. Clearing a report or
+              restarting your browser removes it. Review hostnames and paths before sharing exports.
             </p>
           </details>
         </div>
       </section>
     </main>
     <footer class="wrap">
-      <a class="brand" href="#"><img src="extension/mark.svg" alt="" />Faultline</a
-      ><a href="extension/LICENSES.txt">Font licenses</a>
+      <a class="brand" href="#"><img src="extension/mark.svg" alt="" />Faultline</a>
+      <a href="extension/LICENSES.txt">Font licenses</a>
+      <a href="#">Back to top ↑</a>
     </footer>
   </body>
 </html>

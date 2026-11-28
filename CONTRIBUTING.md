@@ -4,10 +4,10 @@ Use a development profile and test against a local site you control. Keep person
 
 ## Layout
 
-- `index.html` is the landing page. Run the build before testing the download.
-- `extension/` is loadable directly. The popup configures a session and the Manifest V3 worker owns the debugger. The dashboard reads session storage inside Chrome and accepts local report files on the web.
+- `index.html` is the landing page. The homepage uses site.css and terrain.js. Run the build before testing downloads.
+- `extension/` is loadable directly. The popup configures a session and the Manifest V3 worker owns the debugger. The dashboard reads extension session storage and imports local files in Chrome and Firefox.
 - `extension/scan.js` reads timing and layout in the selected document. Injected functions must be self-contained. `extension/check.js` renders, rechecks and exports the report.
-- `extension/core.js` contains request matching, validation and reporting rules. The site and extension use the same dashboard, styles, fonts and script files.
+- `extension/core.js` contains request matching, validation and reporting rules. The site and extension share base styles, fonts and theme controls. Dashboard and page checks ship only in extension packages.
 - `source/firefox/` contains Firefox’s browser-specific manifest fields, WebRequest backend and HTTP test script. The build adds the shared UI, icons and version.
 - `source/build.py` copies the public assets and packages both extensions. Update its allowlist when adding a file.
 

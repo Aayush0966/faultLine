@@ -76,13 +76,7 @@ function render(check) {
   $("#noCheck").hidden = !!check
   $("#inspection").hidden = !check
   $("#error").textContent = ""
-  if (!check) {
-    if (!ext) {
-      $("#instructions").textContent = "Run a page check from the Faultline homepage."
-      $("#home").hidden = false
-    }
-    return
-  }
+  if (!check) return
   const { timing, resources, findings } = check
   $("#domain").textContent = new URL(check.origin).host
   $("#route").textContent = check.path
@@ -119,11 +113,9 @@ function render(check) {
       selector.title = item.selector
       content.append(node("h3", name + " · " + item.tag), node("p", item.detail + " " + tip), selector)
       row.append(content)
-      if (ext) {
-        const button = node("button", "Show on page")
-        button.onclick = () => reveal(item)
-        row.append(button)
-      }
+      const button = node("button", "Show on page")
+      button.onclick = () => reveal(item)
+      row.append(button)
       return row
     }),
   )
@@ -157,7 +149,7 @@ function render(check) {
     }),
   )
 }
-$("#again").hidden = !ext
+
 $("#again").onclick = async () => {
   $("#again").disabled = true
   try {
@@ -169,8 +161,7 @@ $("#again").onclick = async () => {
   }
 }
 $("#remove").onclick = async () => {
-  if (ext) await api.storage.session.remove("check")
-  else sessionStorage.removeItem("pageCheck")
+  await api.storage.session.remove("check")
   render(null)
 }
 $("#save").onclick = () => {
@@ -211,18 +202,10 @@ $("#save").onclick = () => {
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 1000)
 }
-if (ext) {
-  api.storage.session.onChanged.addListener(({ check }) => {
-    if (check) render(check.newValue)
-  })
-  api.storage.session
-    .get("check")
-    .then((data) => render(data.check))
-    .catch((e) => warn(e.message))
-} else {
-  try {
-    render(JSON.parse(sessionStorage.getItem("pageCheck")))
-  } catch {
-    render(null)
-  }
-}
+api.storage.session.onChanged.addListener(({ check }) => {
+  if (check) render(check.newValue)
+})
+api.storage.session
+  .get("check")
+  .then((data) => render(data.check))
+  .catch((e) => warn(e.message))
