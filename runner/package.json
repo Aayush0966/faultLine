@@ -1,0 +1,16 @@
+{
+  "name": "faultline-runner",
+  "version": "2.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node runner/index.cjs --serve",
+    "scan": "node runner/index.cjs",
+    "setup": "playwright install chromium"
+  },
+  "dependencies": {
+    "playwright": "1.56.1"
+  }
+}

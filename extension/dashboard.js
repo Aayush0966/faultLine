@@ -126,7 +126,7 @@ function render() {
   const hosts = new Set(rows.map((r) => r.origin))
   $("#results").hidden = !any
   $("#empty").hidden = any
-  $("#export").hidden = !any
+  $("#har").hidden = $("#export").hidden = !any
   $("#clear").hidden = !any || !!active
 
   $("#back").hidden = !imported
@@ -200,11 +200,15 @@ $("#next").onclick = () => {
   showRows()
 }
 $("#help").onclick = () => $("#guide").showModal()
-$("#export").onclick = () => {
-  const blob = new Blob([JSON.stringify({ faultline: 1, rows })], { type: "application/json" })
+$("#har").onclick = () => download(true)
+$("#export").onclick = () => download(false)
+function download(asHar) {
+  const blob = new Blob([JSON.stringify(asHar ? har(rows) : { faultline: 1, rows })], {
+    type: "application/json",
+  })
   const link = document.createElement("a")
   link.href = URL.createObjectURL(blob)
-  link.download = "faultline-" + Date.now() + ".json"
+  link.download = "faultline-" + Date.now() + (asHar ? ".har" : ".json")
   link.click()
   setTimeout(() => URL.revokeObjectURL(link.href), 1000)
 }

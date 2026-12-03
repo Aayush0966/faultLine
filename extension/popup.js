@@ -118,3 +118,8 @@ async function init() {
   setInterval(tick, 500)
 }
 init().catch((e) => ($("#error").textContent = e.message))
+
+$("#site").onclick = () => {
+  const page = origin ? origin + new URL(tab.url).pathname : ""
+  return api.tabs.create({ url: api.runtime.getURL("site.html") + "#url=" + encodeURIComponent(page) })
+}

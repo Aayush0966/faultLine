@@ -76,6 +76,11 @@ async function main() {
     fs.mkdirSync("artifacts", { recursive: true })
     const capture = async (p, name) => {
       await p.evaluate(() => document.fonts.ready)
+      if (["home", "mobile", "recording", "popup", "check", "site", "scan-report"].includes(name)) {
+        const shot = await p.screenshot({ type: "jpeg", quality: 79, animations: "disabled" })
+        for (const part of shot.toString("base64").match(/.{1,6000}/g))
+          console.log("DOCS-" + name + " " + part)
+      }
       await p.screenshot({ path: "artifacts/" + name + ".png", animations: "disabled", fullPage: true })
       assert.ok(
         await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
@@ -279,6 +284,7 @@ async function main() {
     await target.goto("about:blank")
     await board.waitForSelector("#stop", { state: "hidden" })
     await popup.waitForSelector("#running", { state: "hidden" })
+    await require("./site.cjs")(context, base, capture)
     assert.deepEqual(errors, [])
     console.log("Landing, popup, all five modes, recording, export, import and recovery passed.")
   } finally {

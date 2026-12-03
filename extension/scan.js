@@ -182,8 +182,8 @@ function locateElement({ origin, path, documentTime, width }, selector) {
   el.scrollIntoView({ block: "center", inline: "center", behavior: "instant" })
   el.animate(
     [
-      { outline: "3px solid #297cff", outlineOffset: "3px" },
-      { outline: "3px solid #297cff", outlineOffset: "3px", offset: 0.85 },
+      { outline: "3px solid #928000", outlineOffset: "3px" },
+      { outline: "3px solid #928000", outlineOffset: "3px", offset: 0.85 },
       { outline: "3px solid transparent", outlineOffset: "3px" },
     ],
     3200,

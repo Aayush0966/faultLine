@@ -1,5 +1,5 @@
-tests
-README.md
+/tests
 CONTRIBUTING.md
 public
 docs
+.faultline
