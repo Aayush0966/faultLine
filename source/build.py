@@ -40,9 +40,9 @@ with ZipFile(site / "faultline-firefox.zip", "w", compression=ZIP_DEFLATED) as a
 (site / "terrain.js").unlink(missing_ok=True)
 (site / "signal.js").unlink(missing_ok=True)
 with ZipFile(site / "faultline-runner.zip", "w", compression=ZIP_DEFLATED) as archive:
-    for name in ["scan.js", "har.js"]:
+    for name in ["scan.js", "har.js", "inter.woff", "mark.svg", "LICENSES.txt"]:
         archive.write(ext / name, "extension/" + name)
-    for name in ["rules.cjs", "scan.cjs", "report.html", "index.cjs", "README.md"]:
+    for name in ["rules.cjs", "scan.cjs", "report.html", "report.js", "report.css", "index.cjs", "README.md"]:
         archive.write(root / "runner" / name, "runner/" + name)
     archive.write(root / "runner" / "package.json", "package.json")
     archive.write(root / "LICENSE", "LICENSE")

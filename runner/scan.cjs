@@ -384,7 +384,9 @@ async function scan(input, baseline, progress = () => {}, signal) {
     baseline?.options?.start === opts.start && baseline.options.profile === opts.profile ? baseline : null
   const summary = summarize(pages, same, !cut && !pages.some((p) => p.truncated))
   const before = {}
-  if (same) for (const p of same.pages) before[p.url] = { desktop: p.desktop, mobile: p.mobile }
+  if (same)
+    for (const p of same.pages)
+      before[p.url] = { desktop: p.desktop, mobile: p.mobile, requests: p.requests }
   return {
     started,
     options: opts,
