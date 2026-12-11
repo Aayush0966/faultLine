@@ -1,6 +1,6 @@
 const test = require("node:test"),
   assert = require("node:assert/strict")
-const { route, clean, summarize } = require("../runner/rules.cjs")
+const { route, clean, summarize, mapRoutes } = require("../runner/rules.cjs")
 const har = require("../extension/har.js")
 const { parseReport } = require("../extension/core.js")
 const url = "https://example.test/"
@@ -58,4 +58,20 @@ test("HAR round trip excludes non-diagnostic keys", () => {
   ])
   assert.equal(JSON.stringify(data).includes("private"), false)
   assert.equal(parseReport(data)[0].ms, 200)
+})
+
+test("the site map follows links even for sitemap entries, without cycles", () => {
+  const pages = ["root", "child", "parent", "other"].map((url) => ({ url }))
+  mapRoutes(
+    pages,
+    new Map([
+      ["root", ["parent"]],
+      ["parent", ["child", "root"]],
+      ["child", ["parent"]],
+    ]),
+  )
+  assert.deepEqual(
+    pages.map((p) => p.from),
+    ["", "parent", "root", ""],
+  )
 })

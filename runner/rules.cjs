@@ -37,6 +37,27 @@ function route(value, base) {
   } catch {}
 }
 
+// Prefer the shortest path from the start page, even when a sitemap listed the route first.
+// Unlinked sitemap entries remain separate branches under the starting URL.
+function mapRoutes(pages, edges) {
+  const indexed = new Map(pages.map((page) => [page.url, page]))
+  const seen = new Set()
+  for (const root of pages) {
+    if (seen.has(root.url)) continue
+    seen.add(root.url)
+    root.from = ""
+    const queue = [root.url]
+    for (const parent of queue) {
+      for (const child of edges.get(parent) || []) {
+        if (seen.has(child) || !indexed.has(child)) continue
+        indexed.get(child).from = parent
+        seen.add(child)
+        queue.push(child)
+      }
+    }
+  }
+}
+
 function analyze(page) {
   const result = new Map()
   function add(n, priority, code, title, request = page.url, detail = "", device = "desktop") {
@@ -89,7 +110,14 @@ function analyze(page) {
     for (const name of dom.missing) add(4, "Low", name, "Missing " + name)
     for (const name of dom.headers) add(5, "Low", name, "Missing " + name)
     if (dom.labels)
-      add(3, "Medium", "labels", "Unlabelled controls", page.url, dom.labels + " controls need review")
+      add(
+        3,
+        "Medium",
+        "labels",
+        "Unlabelled controls",
+        page.url,
+        dom.labels === 1 ? "1 control needs review" : dom.labels + " controls need review",
+      )
     if (!dom.lang) add(3, "Medium", "lang", "Missing document language")
     if (!dom.viewport) add(8, "Medium", "viewport", "Missing viewport settings")
     if (dom.cls > 0.1) add(7, "Medium", "shift", "Layout moved while loading", page.url, "CLS " + dom.cls)
@@ -155,4 +183,4 @@ function summarize(pages, baseline, complete) {
     high: issues.filter((i) => i.priority === "High").length,
   }
 }
-module.exports = { clean, route, analyze, summarize, categories }
+module.exports = { clean, route, analyze, summarize, categories, mapRoutes }

@@ -1,6 +1,6 @@
 const { chromium } = require("playwright")
 const { scanPage } = require("../extension/scan.js")
-const { clean, route, summarize } = require("./rules.cjs")
+const { clean, route, summarize, mapRoutes } = require("./rules.cjs")
 
 const profiles = ["normal", "slow3g", "offline", "flaky"]
 function options(input) {
@@ -86,6 +86,7 @@ async function shot(page) {
       quality: 65,
       timeout: 4500,
       animations: "disabled",
+      maskColor: "#394640",
       mask: [page.locator("input, textarea, [contenteditable]")],
     })
     return "data:image/jpeg;base64," + image.toString("base64")
@@ -324,10 +325,16 @@ async function scan(input, baseline, progress = () => {}, signal) {
   const opts = options(input),
     started = Date.now()
   const queue = new Map([[opts.start, ""]])
+  const edges = new Map()
   let cut = false
   function enqueue(value, from = "") {
     const url = route(value, opts.start)
-    if (!url || queue.has(url)) return
+    if (!url) return
+    if (from && (queue.has(url) || queue.size < opts.limit)) {
+      if (!edges.has(from)) edges.set(from, new Set())
+      edges.get(from).add(url)
+    }
+    if (queue.has(url)) return
     if (queue.size >= opts.limit) {
       cut = true
       return
@@ -382,6 +389,7 @@ async function scan(input, baseline, progress = () => {}, signal) {
   }
   const same =
     baseline?.options?.start === opts.start && baseline.options.profile === opts.profile ? baseline : null
+  mapRoutes(pages, edges)
   const summary = summarize(pages, same, !cut && !pages.some((p) => p.truncated))
   const before = {}
   if (same)

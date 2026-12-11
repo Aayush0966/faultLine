@@ -6,7 +6,16 @@ const assert = require("node:assert/strict")
 module.exports = async function testSite(context, base, capture) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "faultline-scan-"))
   process.env.FAULTLINE_DIR = dir
-  const { run, serve } = require("../runner/index.cjs")
+  // Load the shipped runner with project-local Playwright so absent archive files fail CI.
+  const bundle = fs.mkdtempSync(path.resolve("artifacts", "runner-"))
+  require("node:child_process").execFileSync("python3", [
+    "-m",
+    "zipfile",
+    "-e",
+    "public/faultline-runner.zip",
+    bundle,
+  ])
+  const { run, serve } = require(path.join(bundle, "runner/index.cjs"))
   let fixed = false,
     posts = 0
   const fixture = http.createServer((req, res) => {
@@ -60,8 +69,12 @@ module.exports = async function testSite(context, base, capture) {
     await viewer.selectOption("#state", { label: "Fixed" })
     await viewer.locator("#list .row").first().click()
     await viewer.waitForSelector("#detail img")
+    await viewer.keyboard.press("ArrowDown")
+    assert.equal(await viewer.locator("#list .row").nth(1).getAttribute("aria-pressed"), "true")
     await viewer.click('[data-view="pages"]')
     assert.equal(await viewer.locator("#tree button").count(), 3)
+    await viewer.selectOption("#jump", { label: "/about" })
+    assert.equal(await viewer.textContent("#route h2"), "/about")
     await viewer.click("#in")
     assert.equal(await viewer.textContent("#zoom"), "120%")
     await viewer.locator("#tree button").last().click()
@@ -97,6 +110,7 @@ module.exports = async function testSite(context, base, capture) {
   } finally {
     server.close()
     fixture.close()
+    fs.rmSync(bundle, { recursive: true, force: true })
     fs.rmSync(dir, { recursive: true, force: true })
   }
 }
