@@ -1413,3 +1413,7 @@ progress {
     font-size: 11px;
   }
 }
+
+.recovery {margin:0 0 18px;color:var(--muted)}
+.recovery label {display:flex;gap:9px;align-items:center;margin-top:10px}
+.recovery input {min-height:0;accent-color:var(--accent)}

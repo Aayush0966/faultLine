@@ -17,7 +17,7 @@ for key in ("name", "version", "description", "icons"):
 gecko["browser_action"] = chrome["action"]
 
 web = ["LICENSES.txt", "mark.svg", "inter.woff", "jet.woff", "main.css", "ui.js"]
-shared = web + ["site.html", "site.js", "har.js", "scan.js", "check.html", "check.js", "core.js", "dashboard.html", "dashboard.js",
+shared = web + ["site.html", "site.js", "site.css", "crawl.js", "observe.js", "console.js", "report.js", "har.js", "scan.js", "check.html", "check.js", "core.js", "dashboard.html", "dashboard.js",
                 "popup.html", "popup.js", *chrome["icons"].values()]
 # Remove leftovers from older builds that served the report viewer publicly.
 for old in (set(shared) - set(web)) | {"range.webp"}:
@@ -39,10 +39,7 @@ with ZipFile(site / "faultline-firefox.zip", "w", compression=ZIP_DEFLATED) as a
 
 (site / "terrain.js").unlink(missing_ok=True)
 (site / "signal.js").unlink(missing_ok=True)
-with ZipFile(site / "faultline-runner.zip", "w", compression=ZIP_DEFLATED) as archive:
-    for name in ["scan.js", "har.js", "inter.woff", "mark.svg", "LICENSES.txt"]:
-        archive.write(ext / name, "extension/" + name)
-    for name in ["rules.cjs", "scan.cjs", "report.html", "report.js", "report.css", "index.cjs", "README.md"]:
-        archive.write(root / "runner" / name, "runner/" + name)
-    archive.write(root / "runner" / "package.json", "package.json")
-    archive.write(root / "LICENSE", "LICENSE")
+# Keep only current distribution archives in generated output.
+for old in site.glob("faultline*.zip"):
+    if old.name not in {"faultline.zip", "faultline-firefox.zip"}:
+        old.unlink()

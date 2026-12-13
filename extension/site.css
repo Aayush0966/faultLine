@@ -1,0 +1,354 @@
+.workspace .banner h1,
+#summary,
+#progress,
+article,
+#routes button,
+#history button {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+#tools,
+.toolbarScan,
+#priorities,
+#detail .actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+}
+#busy progress {
+  width: 100%;
+  accent-color: var(--accent);
+}
+#history button,
+#routes button {
+  width: 100%;
+  text-align: left;
+  justify-content: space-between;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 14px 2px;
+  gap: 12px;
+}
+#history button:hover,
+#routes button:hover {
+  color: var(--accent);
+}
+#history button small,
+#routes small {
+  color: var(--muted);
+  font: 12px var(--mono);
+}
+#scores {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  overflow: hidden;
+}
+#scores button {
+  border: none;
+  border-right: 1px solid var(--line);
+  border-radius: 0;
+  display: grid;
+  gap: 9px;
+  padding: 17px 14px;
+  justify-content: stretch;
+  text-align: left;
+  font-size: 13px;
+  letter-spacing: -0.025em;
+}
+#scores button:last-child {
+  border: none;
+}
+#scores b {
+  font-size: clamp(21px, 2.1vw, 30px);
+  font-weight: 620;
+  letter-spacing: -0.055em;
+  line-height: 1.15;
+}
+.track {
+  height: 4px;
+  background: var(--line);
+  border-radius: 5px;
+  overflow: hidden;
+}
+.track i {
+  height: 100%;
+  display: block;
+  border-radius: 5px;
+  background: var(--accent);
+  transform-origin: left;
+  animation: grow 0.65s var(--ease);
+}
+.track i.warn {
+  background: var(--gold);
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+#scores button[aria-pressed="true"],
+.issue[aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--accent);
+}
+.limits {
+  font-size: 13px;
+  color: var(--muted);
+  padding: 12px 0;
+  line-height: 1.7;
+}
+.limits summary {
+  font-weight: 500;
+}
+.limits p {
+  font-size: 13px;
+  margin-top: 8px;
+}
+.toolbarScan {
+  padding: 16px 0;
+  border-block: 1px solid var(--line);
+}
+.toolbarScan select,
+.toolbarScan button {
+  font-size: 13px;
+  min-height: 36px;
+  padding: 8px 12px;
+}
+.toolbarScan select {
+  max-width: 100%;
+  flex: 1;
+  min-width: 135px;
+}
+#priorities {
+  margin-right: auto;
+  gap: 4px;
+  flex-wrap: nowrap;
+}
+#priorities button {
+  border-radius: 32px;
+  border-color: transparent;
+  padding: 8px 14px;
+}
+#priorities button[aria-pressed="true"] {
+  background: var(--solid);
+  color: var(--on);
+}
+#split {
+  display: grid;
+  grid-template-columns: minmax(330px, 40%) minmax(0, 1fr);
+}
+.inbox {
+  padding: 26px 22px 24px 0;
+  border-right: 1px solid var(--line);
+  min-width: 0;
+}
+.inbox h2,
+.workspace #detail h2 {
+  font-size: 25px;
+  letter-spacing: -0.04em;
+}
+#total {
+  font-weight: 440;
+  color: var(--muted);
+}
+#list {
+  max-height: 60vh;
+  overflow: auto;
+  margin-top: 16px;
+  padding: 4px;
+}
+#list .issue {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  text-align: left;
+  gap: 13px;
+  padding: 15px 10px;
+  border: none;
+  border-radius: 0;
+  border-bottom: 1px solid var(--line);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.issue strong {
+  display: grid;
+  gap: 6px;
+  line-height: 1.3;
+  font-size: 15px;
+}
+.issue small {
+  font-size: 12px;
+  font-weight: 450;
+  color: var(--muted);
+}
+#list .issue[aria-pressed="true"] {
+  border-radius: 9px;
+  border-color: transparent;
+}
+.issue:after {
+  content: "›";
+  font-size: 22px;
+  font-weight: 400;
+}
+.severity {
+  border: 1px solid var(--line);
+  font: 11px var(--mono);
+  border-radius: 6px;
+  padding: 4px 6px;
+  color: var(--muted);
+}
+.severity.High {
+  background: var(--solid);
+  color: var(--on);
+  border-color: var(--solid);
+}
+.severity.Medium {
+  color: var(--warning);
+  border-color: color-mix(in srgb, var(--warning) 40%, transparent);
+}
+#detail {
+  display: block;
+  padding: 31px 0 28px 36px;
+  outline: none;
+  min-width: 0;
+}
+#detail > * {
+  animation: enter 0.26s var(--ease);
+}
+#detail h2 {
+  font-weight: 640;
+  margin: 13px 0 21px;
+}
+#detail p {
+  font-size: 15px;
+}
+#detail .eyebrow {
+  flex-wrap: wrap;
+  gap: 10px;
+  letter-spacing: 0.06em;
+}
+#detail dl {
+  border-block: 1px solid var(--line);
+  padding-block: 15px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px 24px;
+  font-size: 14px;
+}
+#detail dt {
+  color: var(--muted);
+}
+#detail dd {
+  margin: 0;
+  white-space: pre-wrap;
+}
+#detail a {
+  display: inline;
+  color: var(--accent);
+  font: 13px var(--mono);
+}
+#detail h3 {
+  margin: 22px 0 7px;
+  font-size: 17px;
+}
+#detail .actions {
+  margin-top: 22px;
+}
+#detail .actions button {
+  font-size: 13px;
+  min-height: 36px;
+  padding: 9px 12px;
+}
+#report,
+#busy {
+  animation: enter 0.4s var(--ease);
+}
+@media (max-width: 1110px) {
+  #scores {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  #scores button:nth-child(-n + 4) {
+    border-bottom: 1px solid var(--line);
+  }
+  #scores button:nth-child(4) {
+    border-right: none;
+  }
+}
+@media (max-width: 790px) {
+  #split {
+    grid-template-columns: 100%;
+  }
+  .inbox {
+    border-right: 0;
+    padding: 16px 0;
+  }
+  #list {
+    max-height: 35vh;
+  }
+  #detail {
+    padding: 24px 0;
+    border-top: 1px solid var(--line);
+  }
+  #scores button {
+    padding: 11px 7px;
+    font-size: 11px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  #priorities {
+    width: 100%;
+  }
+  #priorities button {
+    flex: 1;
+    padding-inline: 7px;
+  }
+  #detail dl {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  #detail dd {
+    margin-bottom: 8px;
+  }
+  #tools button {
+    padding: 8px 10px;
+  }
+  #history button,
+  #routes button {
+    display: grid;
+  }
+}
+@media (max-width: 430px) {
+  #scores {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  #scores button {
+    border-bottom: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+  }
+  #scores button:nth-child(2n) {
+    border-right: 0;
+  }
+  #scores b {
+    font-size: 17px;
+  }
+  #scores button {
+    grid-template-columns: 1fr auto;
+    gap: 5px;
+  }
+  .track {
+    grid-column: 1/-1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .track i,
+  #report,
+  #busy,
+  #detail > * {
+    animation: none;
+  }
+}

@@ -3,7 +3,7 @@
 [![CI](https://github.com/Aayush0966/faultLine/actions/workflows/ci.yml/badge.svg)](https://github.com/Aayush0966/faultLine/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-MIT-17674d)](LICENSE)
 
-Catch broken pages, slow requests and layout problems before release. The Chrome and Firefox extensions check a tab and record traffic locally. Pair the extension with the optional [site runner](runner/README.md) to crawl routes and compare releases.
+Catch broken pages, slow requests and layout problems before release. The Chrome and Firefox extensions check a tab and record traffic locally. Discover linked pages and compare releases directly in your browser.
 
 ![Faultline website in light mode](docs/home.jpg)
 
@@ -24,23 +24,15 @@ The unsigned build is temporary. Load it again after a browser restart. A perman
 
 ## Scan a site
 
-1. Download and extract `faultline-runner.zip` from **Installation**. With Node.js 22 or newer, run these commands in the extracted folder.
+1. Open a site you control and click **Whole-site scan** in the extension popup. The current tab supplies the starting origin and path. Query strings and fragments are omitted.
+2. Set the page limit (1–200), parallel tabs (1–4) and per-page timeout (3–60 seconds). Select **Start scan** and grant access to that host.
+3. Leave the scan workspace open. You can switch tabs, watch progress or cancel. Closing the workspace or browser pauses work at the last completed batch. Reopen **Site scan** and choose **Resume**. A temporary Firefox add-on may need to be reloaded and its data may be lost on restart.
+4. Select a category score, priority or page. Each issue includes the page, evidence and a suggested fix. Use the arrow keys to move through findings. Export **JSON** for the complete report or **HAR** for the observed requests.
+5. Scan the same start path again to compare new, fixed and persistent issues. **Unverified** means the affected page or check lacked coverage. Clear saved reports and paused work from scan settings.
 
-   ```sh
-   npm install
-   npm run setup
-   npm start
-   ```
+Discovery checks the origin’s sitemap, linked pages and conventional paths. Guessed 404s are excluded. A failed linked page is High and its referring link is Medium. Scores show the percentage of checked pages without findings per category. A dash means no coverage.
 
-2. In the extension, choose **Whole-site scan**. Enter a URL you control and paste the pairing code printed in the terminal. Allow local access when prompted.
-3. Open the report. Select an issue to see its page, request and screenshot. Use **Pages** to explore the route map. Category scores show the percentage of checked pages without findings.
-4. Run the same URL and network profile again. Filter by **New**, **Fixed**, **Still broken** or **Unverified**. In **Compare**, drag the divider or use the arrow keys. Turn on **Pixel diff** to highlight changed areas.
-
-Both extensions use a separate Chromium session for site scans. The runner follows same-origin sitemap and page links up to the page limit. It skips query variants and does not inherit browser logins. Local report links work while the runner is running on that computer. To share a report, review its screenshots and paths, then send the saved HTML file privately.
-
-See the [runner guide](runner/README.md) for network profiles, staging tests, CI exit codes, optional webhooks and coverage limits.
-
-![Whole-site scan settings in the extension](docs/scan.jpg)
+Scans open temporary inactive tabs with the browser’s current login. Page scripts can change data or send analytics. Use a test profile on staging. The extension skips common action URLs, downloads and query variants. It cannot discover every application state. Browser restrictions, cross-origin resources, caches, background throttling and delayed requests can limit coverage. Checks inspect the current viewport and mobile viewport declaration, without device emulation.
 
 ## Check a page
 
@@ -90,7 +82,7 @@ The dashboard flags HTTP errors, network failures, requests taking at least 1 s 
 
 ## Permissions and data
 
-- **Local access** is optional. Starting a site scan requests `http://127.0.0.1/*`. The extension connects to the runner on port 4827 and remembers up to 12 recent scan links and summaries in local storage. The runner saves reports, screenshots, a HAR file and baseline snapshots in `.faultline/`. Clear that folder separately to delete the files.
+- **Site scans** ask for optional host permission for the selected site. Browser host permissions can cover multiple ports. Discovery and request collection check the exact origin. Both extensions use webRequest to observe their own scan tabs and a temporary document-start script to count errors on marked scan pages. No console arguments or stack traces are saved. IndexedDB stores the latest report per starting URL and one paused scan. Exports may include sensitive paths.
 - **activeTab** identifies the tab selected by clicking the extension.
 - **scripting** runs the page check and optional element highlight in the selected tab. The latest page check stays in session storage. It includes viewport dimensions, structural selectors, measurements and resource hosts and paths. It excludes page text, entered values, query strings and fragments.
 - **webRequest** and **webRequestBlocking** let Firefox observe and control matching requests. Firefox requests permission for the selected host when you start. The permission may cover other ports, but the recorder checks the exact origin and tab. Revoke site access from the extension’s permissions in Firefox.
@@ -108,6 +100,6 @@ python3 source/build.py
 python3 -m http.server 8000 --bind 127.0.0.1 --directory public
 ```
 
-Open [localhost:8000](http://127.0.0.1:8000). Deploy the generated `public/` directory, including both extension ZIPs and `faultline-runner.zip`. The Vercel configuration builds this directory automatically.
+Open [localhost:8000](http://127.0.0.1:8000). Deploy the generated `public/` directory, including both extension ZIPs. The Vercel configuration builds this directory automatically.
 
 See [contributing](CONTRIBUTING.md) for tests and architecture. [MIT license](LICENSE) · [Font licenses](extension/LICENSES.txt)

@@ -105,6 +105,23 @@ async function run() {
   await start("watch")
   await browser.tabs.remove(target.id)
   await wait(async () => !(await report()).active, "tab close")
+  const scanner = document.createElement("iframe")
+  scanner.src = "site.html#url=" + encodeURIComponent(site)
+  document.body.append(scanner)
+  const get = (selector) => scanner.contentDocument?.querySelector(selector)
+  await wait(() => get("#start") && !get("#start").disabled, "site scan settings")
+  get("#limit").value = "1"
+  get("#timeout").value = "4"
+  await wait(() => get("#history").textContent, "history")
+  get("#start").click()
+  await wait(() => !get("#report").hidden || get("#error").textContent, "scan")
+  check(!get("#error").textContent, get("#error").textContent)
+  check(get("#routes").textContent.includes("200"), "No page status " + get("#routes").textContent)
+  check(
+    get("#coverage").textContent.includes("1 with console access"),
+    "No console access " + get("#notes").textContent,
+  )
+  check(get("#list").textContent.includes("Horizontal overflow"), "No overflow finding")
 }
 run().then(
   () => finish("Passed"),

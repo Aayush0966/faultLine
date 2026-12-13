@@ -44,9 +44,6 @@ reduced.onchange = () => {
   glass.onpointerleave()
   separate()
 }
-$("#showRunner").onclick = () => {
-  $("#runner-install").open = true
-}
 for (const link of document.querySelectorAll("[data-browser]"))
   link.onclick = () => {
     $("#" + link.dataset.browser + "-install").open = true

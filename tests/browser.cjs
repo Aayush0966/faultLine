@@ -35,7 +35,7 @@ async function main() {
   ])
   // Headless tabs cannot click Chrome's toolbar to grant activeTab. Grant the local fixture host only.
   const manifest = JSON.parse(fs.readFileSync(ext + "/manifest.json"))
-  assert.deepEqual(manifest.permissions, ["activeTab", "scripting", "debugger", "storage"])
+  assert.deepEqual(manifest.permissions, ["activeTab", "scripting", "debugger", "storage", "webRequest"])
   assert.equal(manifest.host_permissions, undefined)
   manifest.host_permissions = ["http://127.0.0.1/*"]
   fs.writeFileSync(ext + "/manifest.json", JSON.stringify(manifest))
@@ -76,6 +76,16 @@ async function main() {
     fs.mkdirSync("artifacts", { recursive: true })
     const capture = async (p, name) => {
       await p.evaluate(() => document.fonts.ready)
+      if (["scan-report", "scan-compare", "scan-mobile"].includes(name)) {
+        const shot = await p.screenshot({
+          type: "jpeg",
+          quality: 86,
+          animations: "disabled",
+          fullPage: name === "scan-mobile",
+        })
+        for (const part of shot.toString("base64").match(/.{1,6000}/g))
+          console.log("SHOT-" + name + " " + part)
+      }
       const docs = { home: "home", recording: "dashboard", popup: "popup", check: "check", site: "scan" }
       if (process.env.UPDATE_SCREENSHOTS === "1" && docs[name])
         await p.screenshot({ path: "docs/" + docs[name] + ".jpg", quality: 79, animations: "disabled" })

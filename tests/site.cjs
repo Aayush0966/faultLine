@@ -1,116 +1,97 @@
 const http = require("node:http")
-const fs = require("node:fs")
-const path = require("node:path")
-const os = require("node:os")
 const assert = require("node:assert/strict")
 module.exports = async function testSite(context, base, capture) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "faultline-scan-"))
-  process.env.FAULTLINE_DIR = dir
-  // Load the shipped runner with project-local Playwright so absent archive files fail CI.
-  const bundle = fs.mkdtempSync(path.resolve("artifacts", "runner-"))
-  require("node:child_process").execFileSync("python3", [
-    "-m",
-    "zipfile",
-    "-e",
-    "public/faultline-runner.zip",
-    bundle,
-  ])
-  const { run, serve } = require(path.join(bundle, "runner/index.cjs"))
-  let fixed = false,
-    posts = 0
-  const fixture = http.createServer((req, res) => {
+  let fixed = false
+  const paths = []
+  const server = http.createServer((req, res) => {
     const origin = "http://" + req.headers.host
     const path = req.url.split("?")[0]
-    if (req.method !== "GET") posts++
-    if (path === "/sitemap.xml")
-      return res.end("<urlset><url><loc>" + origin + "/about</loc></url></urlset>")
-    if (path === "/api") {
+    paths.push(path)
+    if (path === "/sitemap.xml") {
+      res.setHeader("Content-Type", "application/xml")
+      return res.end("<urlset><url><loc>" + origin + "/catalog</loc></url></urlset>")
+    }
+    if (path === "/api/inventory") {
       res.statusCode = fixed ? 200 : 503
       return res.end("{}")
     }
-    if (path === "/missing" && !fixed) {
-      res.statusCode = 404
-      return res.end("missing")
-    }
+    if (path === "/shipping" && !fixed) res.statusCode = 404
     res.setHeader("Content-Type", "text/html")
+    res.setHeader("X-Content-Type-Options", "nosniff")
+    res.setHeader("Referrer-Policy", "no-referrer")
     res.end(
-      '<html lang="en"><head><title>Test</title></head><body><h1>Fixture</h1>' +
-        (path === "/"
-          ? '<a href="/missing">Link</a><form method="post"><input type="email" required><button type="submit">Submit</button></form><script>fetch("/api?key=private");' +
-            (fixed ? "" : 'throw Error("private")') +
-            "</script>"
+      '<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inventory</title></head><body><h1>Inventory</h1>' +
+        (path === "/store"
+          ? '<a href="/shipping">Shipping</a><a href="/logout">Sign out</a><a href="?key=private">Private</a><div style="width:150vw">Wide</div><script>fetch("/api/inventory?secret=private");console.error("do not record");</script>'
           : "") +
+        (path === "/catalog" ? '<input><a href="/store">Store</a>' : "") +
         "</body></html>",
     )
   })
-  await new Promise((resolve) => fixture.listen(0, "127.0.0.1", resolve))
-  const url = "http://127.0.0.1:" + fixture.address().port + "/"
-  let code
-  const server = serve((value) => (code = value))
+  await new Promise((r) => server.listen(0, "127.0.0.1", r))
+  const origin = "http://127.0.0.1:" + server.address().port
+  const viewer = await context.newPage()
+  viewer.on("pageerror", (err) => console.log("Report error", err.message))
   try {
-    const first = await run({ url, forms: true, faults: true })
-    assert.equal(first.count, 3)
-    assert.ok(first.high >= 3)
-    assert.equal(posts, 0)
-    const snapshot = JSON.parse(fs.readFileSync(path.join(dir, first.baseline)))
-    assert.ok(snapshot.pages[0].desktop?.startsWith("data:image/jpeg"))
-    assert.equal(snapshot.tests.length, 4)
-    assert.equal(snapshot.tests[0].outcome, "HTTP 503 injected · JS exception")
-    assert.ok(snapshot.tests[3].outcome.includes("2 submit"))
-    assert.equal(JSON.stringify(snapshot).includes("key=private"), false)
-    fixed = true
-    const second = await run({ url })
-    assert.equal(second.high, 0)
-    assert.ok(second.fixed >= 3)
-    const viewer = await context.newPage()
-    await viewer.goto("http://127.0.0.1:4827/reports/" + second.id + ".html")
-    await viewer.waitForSelector(".row")
-    await capture(viewer, "scan-report")
-    await viewer.selectOption("#state", { label: "Fixed" })
-    await viewer.locator("#list .row").first().click()
-    await viewer.waitForSelector("#detail img")
-    await viewer.keyboard.press("ArrowDown")
-    assert.equal(await viewer.locator("#list .row").nth(1).getAttribute("aria-pressed"), "true")
-    await viewer.click('[data-view="pages"]')
-    assert.equal(await viewer.locator("#tree button").count(), 3)
-    await viewer.selectOption("#jump", { label: "/about" })
-    assert.equal(await viewer.textContent("#route h2"), "/about")
-    await viewer.click("#in")
-    assert.equal(await viewer.textContent("#zoom"), "120%")
-    await viewer.locator("#tree button").last().click()
-    await viewer.waitForSelector("#route img")
-    await capture(viewer, "page-map")
-    await viewer.click('[data-view="compare"]')
-    await viewer.waitForSelector(".slider input", { state: "attached" })
-    await viewer.locator(".slider input").press("ArrowRight")
-    assert.equal(await viewer.inputValue(".slider input"), "51")
-    await viewer.click("#diff")
-    await viewer.waitForSelector("#comparison canvas")
-    await viewer.waitForFunction(() =>
-      document.querySelector("#result").textContent.includes("pixels changed"),
-    )
-    await viewer.click("#again")
-    await viewer.click("#cancel")
-    await viewer.click('[data-view="issues"]')
-    await viewer.setViewportSize({ width: 390, height: 844 })
-    await capture(viewer, "report-mobile")
-    await viewer.setViewportSize({ width: 1280, height: 720 })
-    await viewer.goto(base + "site.html#url=" + encodeURIComponent(url))
-    assert.equal(await viewer.inputValue("#url"), url)
+    await viewer.goto(base + "site.html#url=" + encodeURIComponent(origin + "/store"))
+    await viewer.evaluate(() => {
+      localStorage.theme = "light"
+      if (document.documentElement.dataset.theme === "dark") document.getElementById("theme").click()
+    })
+    await viewer.fill("#limit", "3")
+    await viewer.fill("#timeout", "6")
     await capture(viewer, "site")
+    async function scan() {
+      await viewer.click("#start")
+      await viewer.waitForSelector("#report:not([hidden]),#error:not(:empty)", { timeout: 24000 })
+      assert.equal(await viewer.textContent("#error"), "")
+      console.log(
+        "Scan summary",
+        await viewer.textContent("#summary"),
+        await viewer.textContent("#coverage"),
+        await viewer.textContent("#notes"),
+        await viewer.textContent("#routes"),
+      )
+    }
+    await scan()
+    await viewer.setViewportSize({ width: 1440, height: 940 })
+    await capture(viewer, "scan-report")
+    assert.equal(await viewer.locator("#scores button").count(), 8)
+    assert(paths.includes("/catalog") && paths.includes("/shipping") && !paths.includes("/logout"))
+    assert.match(await viewer.textContent("#coverage"), /3 with console access/)
+    assert.match(await viewer.textContent("#coverage"), /3 with response headers/)
+    await viewer.click('#priorities [value="High"]')
+    assert.match(await viewer.textContent("#detail"), /503/)
+    await viewer.selectOption("#page", origin + "/shipping")
+    assert.match(await viewer.textContent("#detail"), /404/)
+    await viewer.click("#reset")
+    await viewer.click('#scores [value="Console"]')
+    assert.match(await viewer.textContent("#detail"), /console.error/)
+    assert(!(await viewer.textContent("#report")).includes("do not record"))
+    await viewer.click("#reset")
+    for (const id of ["json", "har"]) {
+      const pending = viewer.waitForEvent("download")
+      await viewer.click("#" + id)
+      const text = require("node:fs").readFileSync(await (await pending).path(), "utf8")
+      assert.ok(!text.includes("private") && !text.includes("do not record"))
+      assert.ok(id === "json" ? JSON.parse(text).issues.length : JSON.parse(text).log.entries.length)
+    }
+    fixed = true
+    await viewer.click("#again")
+    await scan()
+    await viewer.selectOption("#state", "Fixed")
+    assert.match(await viewer.textContent("#list"), /API request failed/)
+    await capture(viewer, "scan-compare")
     await viewer.setViewportSize({ width: 390, height: 844 })
     await capture(viewer, "scan-mobile")
-    await viewer.fill("#token", code)
-    await viewer.fill("#limit", "1")
+    await viewer.click("#again")
     await viewer.click("#start")
-    await viewer.waitForSelector("#progress a, #error:not(:empty)", { timeout: 25000 })
-    assert.equal(await viewer.textContent("#error"), "")
-    await viewer.close()
-    console.log("Site crawl, form guards, screenshots, API faults, comparison and report passed.")
+    await viewer.click("#cancel")
+    await viewer.waitForSelector("#setup:not([hidden])")
+    assert.match(await viewer.textContent("#error"), /cancelled/)
+    console.log("Whole-site discovery, evidence, filters, downloads, comparison and cancellation passed.")
   } finally {
+    await viewer.close()
     server.close()
-    fixture.close()
-    fs.rmSync(bundle, { recursive: true, force: true })
-    fs.rmSync(dir, { recursive: true, force: true })
   }
 }
