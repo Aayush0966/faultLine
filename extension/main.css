@@ -751,7 +751,7 @@ dd {
   margin: 0;
 }
 
-#detail {
+dialog#detail {
   margin: 0 0 0 auto;
   width: min(470px, 100%);
   height: 100%;
@@ -761,7 +761,7 @@ dd {
   padding-top: 58px;
   border-block: 0;
 }
-#detail[open] {
+dialog#detail[open] {
   animation: slide-in 0.34s var(--ease);
 }
 @keyframes slide-in {
@@ -778,7 +778,7 @@ dd {
 #list button:hover .route {
   color: var(--accent);
 }
-#list:empty:before {
+#results #list:empty:before {
   content: "No requests match these filters.";
   display: block;
   padding: 48px;

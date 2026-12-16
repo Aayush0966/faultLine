@@ -244,6 +244,7 @@ article,
   color: var(--muted);
 }
 #detail dd {
+  text-align: left;
   margin: 0;
   white-space: pre-wrap;
 }

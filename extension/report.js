@@ -99,7 +99,7 @@ function showReport(report) {
           " · " +
           p.requests.length +
           " requests" +
-          (p.partial ? " · Partial" : ""),
+          (p.inaccessible ? " · " + p.inaccessible : p.partial ? " · Partial" : ""),
       ),
     )
     b.onclick = () => {
