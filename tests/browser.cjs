@@ -76,19 +76,22 @@ async function main() {
     fs.mkdirSync("artifacts", { recursive: true })
     const capture = async (p, name) => {
       await p.evaluate(() => document.fonts.ready)
-      if (["scan-report", "scan-compare", "scan-mobile"].includes(name)) {
-        const shot = await p.screenshot({
-          type: "jpeg",
+      const docs = {
+        home: "home",
+        recording: "dashboard",
+        popup: "popup",
+        check: "check",
+        "scan-report": "scan-report",
+        "scan-compare": "scan-compare",
+        "scan-mobile": "scan-mobile",
+      }
+      if (process.env.UPDATE_SCREENSHOTS === "1" && docs[name])
+        await p.screenshot({
+          path: "docs/" + docs[name] + ".jpg",
           quality: 86,
           animations: "disabled",
           fullPage: name === "scan-mobile",
         })
-        for (const part of shot.toString("base64").match(/.{1,6000}/g))
-          console.log("SHOT-" + name + " " + part)
-      }
-      const docs = { home: "home", recording: "dashboard", popup: "popup", check: "check", site: "scan" }
-      if (process.env.UPDATE_SCREENSHOTS === "1" && docs[name])
-        await p.screenshot({ path: "docs/" + docs[name] + ".jpg", quality: 79, animations: "disabled" })
       await p.screenshot({ path: "artifacts/" + name + ".png", animations: "disabled", fullPage: true })
       assert.ok(
         await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
