@@ -1,32 +1,32 @@
 # Contributing
 
-Anyone can contribute to Faultline.
+Use a development profile and test against a local site you control. Keep personal browsing data, raw reports and tokens out of commits and issue reports.
 
-## Setup
+## Layout
 
-No build step or dependencies are needed to preview the project:
+- `index.html` is the landing page. Run the build before testing the download.
+- `extension/` is loadable directly. The popup configures a session and the Manifest V3 worker owns the debugger. The dashboard reads session storage inside Chrome and accepts local report files on the web.
+- `extension/core.js` contains request matching, validation and reporting rules. The site and extension use the same dashboard, styles, fonts and script files.
+- `source/build.py` copies the public assets and packages the extension. Update its allowlist when adding a file.
 
-- Dashboard: open `index.html` in a browser.
-- Extension: open `chrome://extensions`, enable Developer mode, choose
-  **Load unpacked**, and select the `extension` folder.
+## Verify a change
 
-The dashboard source lives in `source/` (`app.js`, `main.css`); the extension
-copies live in `extension/`. Keep the two in sync when you change behaviour.
+Use Node 22 or later and Python 3.9 or later.
 
-## Checks
-
-CI runs the same checks you can run locally:
-
-```bash
-node --check source/app.js
-node --check extension/app.js
-python3 -m py_compile source/build.py
-python3 -m json.tool extension/manifest.json > /dev/null
+```sh
+node --test tests/*.test.js
+python3 source/build.py
+python3 -m zipfile -t public/faultline.zip
 ```
 
-## Ground rules
+For Chromium integration checks, install the test tools locally.
 
-- Faultline is a simulator: do not add real traffic interception, tab reading
-  or network requests without discussing it in an issue first.
-- Keep the dashboard self-contained — no external requests at runtime.
-- Sample data only; never commit real hosts, tokens or personal data.
+```sh
+npm install --no-save --no-package-lock playwright@1.56.1
+npx playwright install chromium
+node tests/browser.cjs
+```
+
+The test serves a loopback fixture and uses a temporary extension copy with access to that host. This allows headless Chrome to read the tab URL without a toolbar click. The packaged manifest has no persistent host permissions. Screenshots go to `artifacts/`.
+
+Before releasing, load the packaged extension in Chrome and start from a real toolbar click. Verify stop, navigation, tab close and debugger cancellation. Check light and dark themes, keyboard navigation and a narrow dashboard. Confirm a scoped fault leaves POST and unrelated GET requests unchanged.
