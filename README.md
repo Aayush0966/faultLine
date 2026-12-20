@@ -5,6 +5,8 @@
 
 Test how a website handles slow APIs, HTTP failures and interrupted connections. Faultline pairs a Chromium extension with a local report viewer. No account or backend is required.
 
+![Faultline website in dark mode](docs/home.jpg)
+
 ## Start in Chrome
 
 1. Download the extension ZIP from the built website and extract it, or use the repository's `extension/` directory directly.
@@ -31,6 +33,15 @@ Stop from the popup, dashboard or Chrome debugger banner. Recording ends after t
 Open the website dashboard and choose a HAR exported from the Network panel in DevTools, or import a Faultline JSON export. Files are read in that tab. The limits are 25 MiB and 10,000 entries. Use a sanitized HAR and keep the original private.
 
 The dashboard flags HTTP errors, network failures, requests taking at least 1 s and transfers of at least 1 MiB. Slow and large counts may overlap. Deliberate tests are counted separately. HAR size falls back to response body size when transfer size is unavailable. Timing and status cannot detect an incorrect response body.
+
+![A local recording with a failed request](docs/dashboard.jpg)
+
+<details>
+<summary>Extension controls</summary>
+
+![HTTP test settings for the current tab](docs/popup.jpg)
+
+</details>
 
 ## Permissions and data
 

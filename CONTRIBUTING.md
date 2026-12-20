@@ -27,6 +27,6 @@ npx playwright install chromium
 node tests/browser.cjs
 ```
 
-The test serves a loopback fixture and uses a temporary extension copy with access to that host. This allows headless Chrome to read the tab URL without a toolbar click. The packaged manifest has no persistent host permissions. Screenshots go to `artifacts/`.
+The test serves a loopback fixture and extracts the built ZIP into a temporary directory and runs the extension with access to that host. This allows headless Chrome to read the tab URL without a toolbar click. The packaged manifest has no persistent host permissions. Screenshots go to `artifacts/`.
 
 Before releasing, load the packaged extension in Chrome and start from a real toolbar click. Verify stop, navigation, tab close and debugger cancellation. Check light and dark themes, keyboard navigation and a narrow dashboard. Confirm a scoped fault leaves POST and unrelated GET requests unchanged.

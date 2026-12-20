@@ -9,9 +9,17 @@ const assert = require("node:assert/strict")
 async function main() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "faultline-"))
   const ext = path.join(tmp, "extension")
-  fs.cpSync("extension", ext, { recursive: true })
+  require("node:child_process").execFileSync("python3", [
+    "-m",
+    "zipfile",
+    "-e",
+    "public/faultline.zip",
+    ext,
+  ])
   // Headless tabs cannot click Chrome's toolbar to grant activeTab. Grant the local fixture host only.
   const manifest = JSON.parse(fs.readFileSync(ext + "/manifest.json"))
+  assert.deepEqual(manifest.permissions, ["activeTab", "debugger", "storage"])
+  assert.equal(manifest.host_permissions, undefined)
   manifest.host_permissions = ["http://127.0.0.1/*"]
   fs.writeFileSync(ext + "/manifest.json", JSON.stringify(manifest))
   const server = http.createServer((req, res) => {
@@ -56,18 +64,11 @@ async function main() {
         name + " overflow",
       )
     }
-    const preview = async (p,name)=>{
-      await p.evaluate(()=>document.fonts.ready)
-      const data=await p.screenshot({animations:"disabled",type:"jpeg",quality:60})
-      for (const chunk of data.toString("base64").match(/.{1,6000}/g)) console.log("layout-"+name+" "+chunk)
-    }
     await page.goto(origin)
-    await preview(page,"home")
     await capture(page, "home")
     await page.click("#theme")
     await page.setViewportSize({ width: 390, height: 844 })
     await capture(page, "mobile")
-    await preview(page,"mobile")
     await page.click("nav .btn")
     await page.waitForSelector("#empty")
     await capture(page, "dashboard")
@@ -80,7 +81,7 @@ async function main() {
     await popup.waitForSelector("#setup")
     await capture(popup, "popup")
     await popup.click('[data-mode="http"]')
-    await preview(popup,"popup")
+    await capture(popup, "http-test")
     const get = (url, method = "GET") =>
       target.evaluate(
         async ([url, method]) => {
@@ -110,13 +111,12 @@ async function main() {
     await start("watch")
     await target.reload()
     await get("/missing?private=secret")
-    await popup.waitForFunction(() => parseInt(document.querySelector("#summary").textContent)>1)
+    await popup.waitForFunction(() => parseInt(document.querySelector("#summary").textContent) > 1)
     const board = await context.newPage()
     await board.goto(base + "dashboard.html")
     await board.waitForSelector(".Failed")
     await capture(board, "recording")
-    await preview(board,"dashboard")
-    await board.locator("#list button").filter({hasText:"missing"}).click()
+    await board.locator("#list button").filter({ hasText: "missing" }).click()
     assert.ok(!(await board.innerText("#detail")).includes("secret"))
     await board.keyboard.press("Escape")
     const downloaded = board.waitForEvent("download")
@@ -125,9 +125,9 @@ async function main() {
     await page.setInputFiles("#file", report)
     await page.waitForSelector(".Failed")
     await capture(page, "report")
-    await page.getByRole("button", {name:"Failed",exact:true}).click()
-    await page.fill("#query","missing")
-    assert.equal(await page.locator("#list button").count(),1)
+    await page.getByRole("button", { name: "Failed", exact: true }).click()
+    await page.fill("#query", "missing")
+    assert.equal(await page.locator("#list button").count(), 1)
     await page.click("#clear")
     await page.click('#confirm button[value="yes"]')
     await page.waitForSelector("#empty")
@@ -149,6 +149,10 @@ async function main() {
     await start("timeout")
     assert.equal(await get("/api/ok"), 0)
     await stop()
+    await start("watch")
+    await target.goto("about:blank")
+    await board.waitForSelector("#stop", { state: "hidden" })
+    await popup.waitForSelector("#running", { state: "hidden" })
     assert.deepEqual(errors, [])
     console.log("Landing, popup, all five modes, recording, export, import and recovery passed.")
   } finally {
