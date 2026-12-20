@@ -97,3 +97,12 @@ test("stop cancels pending timers and a different origin detaches", async () => 
   assert.equal(report().active, null)
   assert.ok(!commands.some((c) => c.method === "Fetch.failRequest"))
 })
+test("an interception that arrives before the Network event is still identified", async () => {
+  const {send,event,report}=harness()
+  await send("start","offline")
+  await event("Fetch.requestPaused",{networkId:"a",resourceType:"Fetch",request})
+  event("Network.requestWillBeSent",{request,type:"Fetch",timestamp:2,wallTime:3})
+  event("Network.loadingFailed",{timestamp:2.1,errorText:"net::ERR_INTERNET_DISCONNECTED"})
+  await send("stop")
+  assert.equal(report().rows[0].test,"Offline")
+})

@@ -45,6 +45,11 @@ async function main() {
     const errors = []
     context.on("weberror", (e) => errors.push(e.error().message))
     const worker = context.serviceWorkers()[0] || (await context.waitForEvent("serviceworker"))
+    await worker.evaluate(() => chrome.debugger.onEvent.addListener((tab,method,e)=>{
+      if (["Fetch.requestPaused","Network.requestWillBeSent","Network.loadingFinished","Network.loadingFailed","Network.responseReceived"].includes(method))
+        console.log("CDP",method,e.requestId,e.networkId,e.response?.status)
+    }))
+    context.on("console",msg=>{if(msg.text().startsWith("CDP")) console.log(msg.text())})
     const base = new URL(worker.url()).href.replace(/worker.js$/, "")
     const page = context.pages()[0]
     fs.mkdirSync("artifacts", { recursive: true })
@@ -72,11 +77,22 @@ async function main() {
     await popup.setViewportSize({ width: 368, height: 600 })
     await popup.waitForSelector("#setup")
     await capture(popup, "popup")
+    for(const [name, file] of [["home",origin],["dashboard",origin+"/extension/dashboard.html"],["popup",base+"popup.html"]]){
+      const preview=await context.newPage()
+      await preview.setViewportSize({width:name==="popup"?368:1280,height:name==="popup"?600:850})
+      await preview.goto(file)
+      await preview.evaluate(()=>document.fonts.ready)
+      const data=await preview.screenshot({animations:"disabled",type:"jpeg",quality:42})
+      for (const chunk of data.toString("base64").match(/.{1,6000}/g)) console.log("layout-"+name+" "+chunk)
+      await preview.close()
+    }
     const get = (url, method = "GET") =>
       target.evaluate(
         async ([url, method]) => {
           try {
-            return (await fetch(url, { method })).status
+            const response = await fetch(url, { method })
+            await response.text()
+            return response.status
           } catch {
             return 0
           }
@@ -117,7 +133,11 @@ async function main() {
     assert.equal(await get("/api/ok"), 500)
     assert.equal(await get("/api/ok", "POST"), 200)
     assert.equal(await get("/outside"), 200)
-    await board.waitForSelector(".Test")
+    await board.waitForSelector(".Test").catch(async error=>{
+      console.log("Report",await board.innerText("main"))
+      console.log("Worker",await worker.evaluate(()=>chrome.storage.session.get("report")))
+      throw error
+    })
     await stop()
     await start("offline")
     assert.equal(await get("/api/ok"), 0)

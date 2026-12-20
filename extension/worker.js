@@ -41,6 +41,7 @@ async function start(message) {
   // Only publish display fields to the dashboard.
   Object.defineProperties(session, {
     pending: { value: pending },
+    earlyTests: { value: new Map() },
     waiting: { value: waiting },
     timer: { value: setTimeout(() => stop("Time limit reached"), options.seconds * 1000) },
   })
@@ -76,7 +77,9 @@ async function intercept(session, event) {
   try {
     if (!Faultline.matches(session, event)) return await send("continueRequest")
     const row = pending.get(networkId)
+    // Chrome may pause a request before reporting its Network event.
     if (row) row.test = Faultline.describe(session)
+    else if (networkId) session.earlyTests.set(networkId, Faultline.describe(session))
     if (mode === "delay" || mode === "timeout") {
       await new Promise((resolve) => {
         const timer = setTimeout(resolve, mode === "delay" ? delay : 3000)
@@ -145,8 +148,9 @@ chrome.debugger.onEvent.addListener(({ tabId }, method, event) => {
       time: Math.round(event.wallTime * 1000),
       start: event.timestamp,
       status: 0,
-      test: "",
+      test: session.earlyTests.get(id) || "",
     })
+    session.earlyTests.delete(id)
   } else if (method === "Network.responseReceived") {
     const row = pending.get(id)
     if (row) row.status = event.response.status
