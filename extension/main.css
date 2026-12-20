@@ -303,12 +303,15 @@ footer {
   z-index: -1;
 }
 .landscape::before {
-  background: url(range.webp) right var(--scene) / 100% 200% no-repeat;
+  background: url(range.webp) right var(--scene) / auto 200% no-repeat;
   animation: drift 24s ease-in-out infinite alternate;
   transform-origin: right var(--scene);
 }
 .landscape::after {
   background: linear-gradient(90deg, var(--mist) 0%, var(--veil) 26%, var(--fade) 72%);
+}
+.hero::before {
+  background-position-x: 43%;
 }
 .hero {
   padding: clamp(46px, 6vw, 86px) clamp(30px, 5.1vw, 74px);
@@ -339,7 +342,7 @@ i {
 .hero h1 {
   font-size: clamp(52px, 6.6vw, 90px);
   line-height: 1.02;
-  letter-spacing: -0.075em;
+  letter-spacing: -0.063em;
   margin: 28px 0 22px;
 }
 em {
@@ -868,8 +871,7 @@ progress {
 }
 @media (max-width: 950px) {
   .hero:before {
-    width: 125%;
-    left: auto;
+    background-position-x: 46%;
   }
   .hero:after {
     background: linear-gradient(90deg, var(--mist), var(--veil) 39%, var(--fade) 96%);
@@ -926,7 +928,7 @@ progress {
     width: 100%;
     height: min(62vw, 260px);
     top: auto;
-    background-size: 140% 200%;
+    background-position-x: 70%;
   }
   .landscape:not(.strip):after {
     background: linear-gradient(

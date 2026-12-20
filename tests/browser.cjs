@@ -45,11 +45,6 @@ async function main() {
     const errors = []
     context.on("weberror", (e) => errors.push(e.error().message))
     const worker = context.serviceWorkers()[0] || (await context.waitForEvent("serviceworker"))
-    await worker.evaluate(() => chrome.debugger.onEvent.addListener((tab,method,e)=>{
-      if (["Fetch.requestPaused","Network.requestWillBeSent","Network.loadingFinished","Network.loadingFailed","Network.responseReceived"].includes(method))
-        console.log("CDP",method,e.requestId,e.networkId,e.response?.status)
-    }))
-    context.on("console",msg=>{if(msg.text().startsWith("CDP")) console.log(msg.text())})
     const base = new URL(worker.url()).href.replace(/worker.js$/, "")
     const page = context.pages()[0]
     fs.mkdirSync("artifacts", { recursive: true })
@@ -61,11 +56,18 @@ async function main() {
         name + " overflow",
       )
     }
+    const preview = async (p,name)=>{
+      await p.evaluate(()=>document.fonts.ready)
+      const data=await p.screenshot({animations:"disabled",type:"jpeg",quality:60})
+      for (const chunk of data.toString("base64").match(/.{1,6000}/g)) console.log("layout-"+name+" "+chunk)
+    }
     await page.goto(origin)
+    await preview(page,"home")
     await capture(page, "home")
     await page.click("#theme")
     await page.setViewportSize({ width: 390, height: 844 })
     await capture(page, "mobile")
+    await preview(page,"mobile")
     await page.click("nav .btn")
     await page.waitForSelector("#empty")
     await capture(page, "dashboard")
@@ -77,15 +79,8 @@ async function main() {
     await popup.setViewportSize({ width: 368, height: 600 })
     await popup.waitForSelector("#setup")
     await capture(popup, "popup")
-    for(const [name, file] of [["home",origin],["dashboard",origin+"/extension/dashboard.html"],["popup",base+"popup.html"]]){
-      const preview=await context.newPage()
-      await preview.setViewportSize({width:name==="popup"?368:1280,height:name==="popup"?600:850})
-      await preview.goto(file)
-      await preview.evaluate(()=>document.fonts.ready)
-      const data=await preview.screenshot({animations:"disabled",type:"jpeg",quality:42})
-      for (const chunk of data.toString("base64").match(/.{1,6000}/g)) console.log("layout-"+name+" "+chunk)
-      await preview.close()
-    }
+    await popup.click('[data-mode="http"]')
+    await preview(popup,"popup")
     const get = (url, method = "GET") =>
       target.evaluate(
         async ([url, method]) => {
@@ -113,13 +108,15 @@ async function main() {
       assert.equal(await get("/api/ok"), 200)
     }
     await start("watch")
+    await target.reload()
     await get("/missing?private=secret")
-    await popup.waitForFunction(() => document.querySelector("#summary").textContent.startsWith("1 "))
+    await popup.waitForFunction(() => parseInt(document.querySelector("#summary").textContent)>1)
     const board = await context.newPage()
     await board.goto(base + "dashboard.html")
     await board.waitForSelector(".Failed")
     await capture(board, "recording")
-    await board.click("#list button")
+    await preview(board,"dashboard")
+    await board.locator("#list button").filter({hasText:"missing"}).click()
     assert.ok(!(await board.innerText("#detail")).includes("secret"))
     await board.keyboard.press("Escape")
     const downloaded = board.waitForEvent("download")
@@ -128,16 +125,18 @@ async function main() {
     await page.setInputFiles("#file", report)
     await page.waitForSelector(".Failed")
     await capture(page, "report")
+    await page.getByRole("button", {name:"Failed",exact:true}).click()
+    await page.fill("#query","missing")
+    assert.equal(await page.locator("#list button").count(),1)
+    await page.click("#clear")
+    await page.click('#confirm button[value="yes"]')
+    await page.waitForSelector("#empty")
     await stop()
     await start("http")
     assert.equal(await get("/api/ok"), 500)
     assert.equal(await get("/api/ok", "POST"), 200)
     assert.equal(await get("/outside"), 200)
-    await board.waitForSelector(".Test").catch(async error=>{
-      console.log("Report",await board.innerText("main"))
-      console.log("Worker",await worker.evaluate(()=>chrome.storage.session.get("report")))
-      throw error
-    })
+    await board.waitForSelector(".Test")
     await stop()
     await start("offline")
     assert.equal(await get("/api/ok"), 0)
