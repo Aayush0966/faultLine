@@ -15,6 +15,11 @@ const Faultline = (() => {
     if (!["http:", "https:"].includes(url.protocol)) throw Error("Choose an HTTP or HTTPS tab.")
     return { origin: url.origin, path: url.pathname.slice(0, 512) }
   }
+  // Firefox match patterns grant a host. Each event still has to match the exact port.
+  function hostPattern(origin) {
+    const url = new URL(origin)
+    return url.protocol + "//" + url.hostname + "/*"
+  }
   function config(input) {
     const { mode, path, seconds, status, delay } = input
     if (
@@ -117,6 +122,19 @@ const Faultline = (() => {
     if (!rows.length) throw Error("No HTTP or HTTPS requests found.")
     return rows
   }
-  return { modes, codes, slow, large, target, config, matches, describe, issue, advice, parseReport }
+  return {
+    modes,
+    codes,
+    slow,
+    large,
+    target,
+    hostPattern,
+    config,
+    matches,
+    describe,
+    issue,
+    advice,
+    parseReport,
+  }
 })()
 if (typeof module !== "undefined") module.exports = Faultline

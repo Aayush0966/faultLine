@@ -19,16 +19,27 @@ jobs:
           node-version: 22
       - name: Check JavaScript and run unit tests
         run: |
-          for file in extension/*.js tests/*.cjs; do node --check "$file"; done
+          for file in extension/*.js source/firefox/*.js tests/*.cjs; do node --check "$file"; done
           node --test tests/*.test.js
       - name: Package website and extension
         run: |
           python3 source/build.py
           unzip -t public/faultline.zip
+          unzip -t public/faultline-firefox.zip
       - uses: actions/upload-artifact@v6
         with:
           name: faultline-extension
           path: public/faultline.zip
+      - uses: actions/upload-artifact@v6
+        with:
+          name: faultline-firefox
+          path: public/faultline-firefox.zip
+      - name: Run Firefox integration tests
+        run: |
+          firefox --version
+          geckodriver --version
+          python3 -m pip install selenium==4.38.0
+          python3 tests/firefox.py
       - name: Exercise the unpacked extension and dashboard in Chromium
         run: |
           npm install --no-save --no-package-lock playwright@1.56.1

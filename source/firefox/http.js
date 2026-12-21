@@ -1,0 +1,53 @@
+// Firefox webRequest cannot set a response status. Only wrap this document's fetch for HTTP tests.
+;(() => {
+  const page = window.wrappedJSObject
+  const original = page.fetch
+  let session, wrapper, timer
+
+  function restore() {
+    if (wrapper && page.fetch === wrapper) page.fetch = original
+    session = null
+    clearTimeout(timer)
+    browser.runtime.onMessage.removeListener(receive)
+    window.removeEventListener("pagehide", restore)
+  }
+
+  function intercept(input, init) {
+    if (session && Date.now() < session.end) {
+      const method = init?.method ?? input?.method ?? "GET"
+      if (typeof method === "string" && method.toUpperCase() === "GET") {
+        const url = new URL(input instanceof Request ? input.url : String(input), document.baseURI)
+        if (url.origin === session.origin && url.pathname.startsWith(session.path)) {
+          if ((init?.signal ?? input?.signal)?.aborted) return original.apply(page, arguments)
+          const status = session.status
+          const body = JSON.stringify({ error: "Faultline test", status })
+          const options = cloneInto(
+            { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } },
+            window,
+          )
+          const response = new page.Response(body, options)
+          browser.runtime
+            .sendMessage({ action: "httpResult", end: session.end, path: url.pathname.slice(0, 512) })
+            .catch(() => {})
+          return page.Promise.resolve(response)
+        }
+      }
+    }
+    return original.apply(page, arguments)
+  }
+
+  function receive(message) {
+    if (message.action === "restore" && message.end === session?.end) {
+      restore()
+      return Promise.resolve(true)
+    }
+    if (message.action !== "configure" || session || message.session.origin !== location.origin) return
+    session = message.session
+    wrapper = exportFunction(intercept, page)
+    page.fetch = wrapper
+    timer = setTimeout(restore, session.end - Date.now())
+    return Promise.resolve(page.fetch === wrapper)
+  }
+  browser.runtime.onMessage.addListener(receive)
+  window.addEventListener("pagehide", restore)
+})()
