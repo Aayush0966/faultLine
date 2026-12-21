@@ -55,7 +55,7 @@ document.title = $("site").textContent + " · Faultline"
 $("scope").append(
   dot(report.complete ? null : "Medium"),
   pages.length +
-    " pages scanned" +
+    (pages.length === 1 ? " page scanned" : " pages scanned") +
     (report.complete ? "" : " · Partial scan") +
     " · " +
     report.high +
@@ -165,6 +165,15 @@ function render(reset = true, selected) {
       if (focus && narrow()) $("detail").scrollIntoView({ block: "start" })
     }
     const b = itemRow(i, choose)
+    b.onkeydown = (e) => {
+      if (!["ArrowUp", "ArrowDown"].includes(e.key)) return
+      e.preventDefault()
+      const next = e.key === "ArrowUp" ? b.previousElementSibling : b.nextElementSibling
+      if (next) {
+        next.focus()
+        next.click()
+      }
+    }
     list.append(b)
     if (selected ? i === selected : list.children.length === 1) choose(b, false)
   }
@@ -188,7 +197,8 @@ function inspect(i) {
   const request = el("div", "", "request")
   request.append(
     el("code", r?.status || "—"),
-    (r?.method || "") +
+    " " +
+      (r?.method || "") +
       " " +
       (new URL(i.request).origin === options.origin ? pathOf(i.request) : i.request),
   )
@@ -221,11 +231,15 @@ function drawMap() {
   for (const p of pages) {
     const b = button(pathOf(p.url), () => selectRoute(p))
     b.title = p.url
+    $("jump").add(new Option(pathOf(p.url), p.url))
     const n = issues.filter((i) => i.page === p.url).length
     b.append(el("b", n || "✓"))
     nodes.set(p.url, b)
     const li = el("li")
     li.append(b)
+  }
+  for (const p of pages) {
+    const li = nodes.get(p.url).parentElement
     const parent = nodes.has(p.from) ? p.from : options.start
     if (p.url === options.start) $("tree").append(li)
     else {
@@ -237,11 +251,21 @@ function drawMap() {
       branches.get(parent).append(li)
     }
   }
-  selectRoute(pages[0])
+  $("jump").onchange = () => selectRoute(byUrl.get($("jump").value), true)
+  selectRoute(pages[0], true)
 }
 function selectRoute(page, center = false) {
+  $("jump").value = page.url
   for (const [url, b] of nodes) b.setAttribute("aria-pressed", url === page.url)
-  if (center) nodes.get(page.url).scrollIntoView({ block: "nearest", inline: "center" })
+  if (center) {
+    const node = nodes.get(page.url).getBoundingClientRect()
+    const pane = $("tree").parentElement
+    const frame = pane.getBoundingClientRect()
+    pane.scrollBy(
+      node.left - frame.left + (node.width - frame.width) / 2,
+      node.top - frame.top + (node.height - frame.height) / 2,
+    )
+  }
   const matches = issues.filter((i) => i.page === page.url),
     out = $("route")
   out.replaceChildren(
@@ -276,6 +300,7 @@ function scale(next) {
   zoom = Math.max(40, Math.min(next, 180))
   $("tree").style.zoom = zoom + "%"
   $("zoom").textContent = zoom + "%"
+  selectRoute(byUrl.get($("jump").value), true)
 }
 $("zoom").onclick = () => scale(100)
 $("in").onclick = () => scale(zoom + 20)

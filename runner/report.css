@@ -473,6 +473,9 @@ footer {
 #tests {
   padding: 28px 0;
 }
+#jump {
+  max-width: min(100%, 220px);
+}
 #address {
   max-width: min(100%, 360px);
 }

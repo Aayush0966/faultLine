@@ -3,7 +3,7 @@
 [![CI](https://github.com/Aayush0966/faultLine/actions/workflows/ci.yml/badge.svg)](https://github.com/Aayush0966/faultLine/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-MIT-17674d)](LICENSE)
 
-Measure page speed, find layout problems and test recovery from slow APIs, HTTP failures and interrupted connections. Faultline pairs Chrome and Firefox extensions with a local report viewer. No account or backend is required.
+Catch broken pages, slow requests and layout problems before release. The Chrome and Firefox extensions check a tab and record traffic locally. Pair the extension with the optional [site runner](runner/README.md) to crawl routes and compare releases.
 
 ![Faultline website in light mode](docs/home.jpg)
 
@@ -21,6 +21,26 @@ Measure page speed, find layout problems and test recovery from slow APIs, HTTP 
 3. Click Faultline on a site you control. Select **Monitor only**, start recording and allow access to that site. Open the dashboard to inspect live requests.
 
 The unsigned build is temporary. Load it again after a browser restart. A permanent installation requires a [Mozilla-signed package](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/).
+
+## Scan a site
+
+1. Download and extract `faultline-runner.zip` from **Installation**. With Node.js 22 or newer, run these commands in the extracted folder.
+
+   ```sh
+   npm install
+   npm run setup
+   npm start
+   ```
+
+2. In the extension, choose **Whole-site scan**. Enter a URL you control and paste the pairing code printed in the terminal. Allow local access when prompted.
+3. Open the report. Select an issue to see its page, request and screenshot. Use **Pages** to explore the route map. Category scores show the percentage of checked pages without findings.
+4. Run the same URL and network profile again. Filter by **New**, **Fixed**, **Still broken** or **Unverified**. In **Compare**, drag the divider or use the arrow keys. Turn on **Pixel diff** to highlight changed areas.
+
+Both extensions use a separate Chromium session for site scans. The runner follows same-origin sitemap and page links up to the page limit. It skips query variants and does not inherit browser logins. Local report links work while the runner is running on that computer. To share a report, review its screenshots and paths, then send the saved HTML file privately.
+
+See the [runner guide](runner/README.md) for network profiles, staging tests, CI exit codes, optional webhooks and coverage limits.
+
+![Whole-site scan settings in the extension](docs/scan.jpg)
 
 ## Check a page
 
@@ -70,13 +90,14 @@ The dashboard flags HTTP errors, network failures, requests taking at least 1 s 
 
 ## Permissions and data
 
+- **Local access** is optional. Starting a site scan requests `http://127.0.0.1/*`. The extension connects to the runner on port 4827 and remembers up to 12 recent scan links and summaries in local storage. The runner saves reports, screenshots, a HAR file and baseline snapshots in `.faultline/`. Clear that folder separately to delete the files.
 - **activeTab** identifies the tab selected by clicking the extension.
 - **scripting** runs the page check and optional element highlight in the selected tab. The latest page check stays in session storage. It includes viewport dimensions, structural selectors, measurements and resource hosts and paths. It excludes page text, entered values, query strings and fragments.
 - **webRequest** and **webRequestBlocking** let Firefox observe and control matching requests. Firefox requests permission for the selected host when you start. The permission may cover other ports, but the recorder checks the exact origin and tab. Revoke site access from the extension’s permissions in Firefox.
 - **debugger** lets Faultline observe network events and pause matching requests. Chrome shows a banner while attached. The permission is powerful. Use a dedicated test profile and tabs you control.
 - **storage** keeps the latest 1,000 completed requests in browser session memory. Starting a new recording, clearing the report or restarting the browser removes that history.
 
-Faultline processes network events locally. Reports contain origin, path (up to 512 characters), method, resource type, status, timing, byte count, network error and test label. Headers, cookies, bodies, query strings and fragments are excluded. Hostnames and paths can still identify people or projects. Review copied issues and exported JSON before sharing.
+Faultline processes network events locally. Network recordings contain origin, path (up to 512 characters), method, resource type, status, timing, byte count, network error and test label. Headers, cookies, bodies, query strings and fragments are excluded. Hostnames and paths can still identify people or projects. Review copied issues and exported JSON before sharing.
 
 ## Build the website
 
@@ -87,6 +108,6 @@ python3 source/build.py
 python3 -m http.server 8000 --bind 127.0.0.1 --directory public
 ```
 
-Open [localhost:8000](http://127.0.0.1:8000). Deploy the generated `public/` directory, including `faultline.zip` and `faultline-firefox.zip`. The Vercel configuration builds this directory automatically.
+Open [localhost:8000](http://127.0.0.1:8000). Deploy the generated `public/` directory, including both extension ZIPs and `faultline-runner.zip`. The Vercel configuration builds this directory automatically.
 
 See [contributing](CONTRIBUTING.md) for tests and architecture. [MIT license](LICENSE) · [Font licenses](extension/LICENSES.txt)

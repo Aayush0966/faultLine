@@ -24,7 +24,7 @@ From the repository root install Playwright with `npm install --no-save --no-pac
 
 The runner opens isolated Chromium sessions with no signed-in state, blocks service workers, WebSockets and methods other than GET and HEAD. A site can still change data on GET or register analytics. Use staging for interactive tests. It follows same-origin page paths from /sitemap.xml, nested XML maps and rendered links. It skips query variants, common destructive links, downloads and external navigation. Routes behind clicks, authentication or long delays may be missed. The default limit is 100 pages, adjustable from 1 to 500. Each page gets a desktop viewport and a 390 px resize. Timing and layout describe one visit. Scores are the percentage of inspected pages free of findings for that category. Header checks report missing names only.
 
-Each report includes JPEG screenshots, paths, request metadata and test outcomes. Input areas are masked, but visible page content and paths may still be sensitive. Review before sharing. Delete .faultline to remove saved runs. Clearing the extension list removes links only.
+Each report includes JPEG screenshots, paths, request metadata and test outcomes. Input areas are masked, but visible page content and paths may still be sensitive. Review before sharing. A local report link works only on the computer running Faultline. Choose **Save report** for a self-contained HTML file. Open it directly to inspect issues, explore the map and compare screenshots offline. Delete .faultline to remove saved runs. Clearing the extension list removes links only.
 
 ## Regression checks
 
@@ -34,4 +34,4 @@ Profiles include normal, slow3g (400 ms latency, 500 kbps down, 400 kbps up), fl
 
 ## CI and monitoring
 
-Use --ci to exit 1 on High issues and 2 on incomplete runs or runner errors. Keep the report HTML and latest.har as private CI artifacts. For periodic production checks, schedule the command on a machine you control. Set FAULTLINE_HEARTBEAT to the HTTPS URL of an UptimeRobot heartbeat monitor. Successful complete runs without High findings send a GET. Set FAULTLINE_ALERT to an HTTPS webhook accepting a JSON POST with source, project, high and complete fields. Set FAULTLINE_PROJECT to a project label. Only CLI scans send notifications. Keep monitor URLs in secret storage.
+Use `--ci` to exit 1 on High issues, 2 on runner errors or incomplete runs without High issues, and 0 on complete runs without High issues. Keep the report HTML and latest.har as private CI artifacts. For periodic production checks, schedule the command on a machine you control. Set FAULTLINE_HEARTBEAT to the HTTPS URL of an UptimeRobot heartbeat monitor. Successful complete runs without High findings send a GET. Set FAULTLINE_ALERT to an HTTPS webhook accepting a JSON POST with source, project, high and complete fields. Set FAULTLINE_PROJECT to a project label. Only CLI scans send notifications. Keep monitor URLs in secret storage.
