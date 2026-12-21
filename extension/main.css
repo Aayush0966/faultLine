@@ -88,7 +88,7 @@ h1,
 h2,
 h3 {
   line-height: 1.12;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.035em;
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
@@ -250,7 +250,7 @@ footer {
 }
 .brand {
   font-size: 22px;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.04em;
   font-weight: 660;
   margin-right: auto;
   color: var(--ink);
@@ -294,16 +294,13 @@ i {
   display: block;
   width: 7px;
   height: 7px;
-  background: var(--warning);
+  background: var(--accent);
   border-radius: 100%;
   animation: pulse 2.5s infinite;
 }
 
 .actions {
   flex-wrap: wrap;
-}
-i {
-  background: var(--accent);
 }
 details {
   border-bottom: 1px solid var(--line);
@@ -374,7 +371,7 @@ dialog {
 .banner h1 {
   font-size: clamp(26px, 2.7vw, 38px);
   margin: 10px 0 6px;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.035em;
 }
 .banner p {
   font-size: 14px;
@@ -462,6 +459,9 @@ dialog h2 {
   font-size: 13px;
   border-radius: 0;
 }
+#metrics button:focus-visible {
+  outline-offset: -3px;
+}
 #metrics button:after {
   content: "";
   position: absolute;
@@ -486,7 +486,7 @@ dialog h2 {
   display: block;
   font-size: 32px;
   margin-top: 5px;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.035em;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }

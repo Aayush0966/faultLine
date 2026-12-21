@@ -1,7 +1,7 @@
 const { issue, advice, slow, large } = Faultline
 const pageSize = 50
 let session = {},
-  imported = null
+  imported = false
 let rows = [],
   active,
   reason = "",
@@ -217,7 +217,7 @@ $("#confirm").onclose = () => {
   else request("clear").catch(fail)
 }
 function backToSession() {
-  imported = null
+  imported = false
   update(session, true)
 }
 function update(report = {}, force = false) {
@@ -226,18 +226,19 @@ function update(report = {}, force = false) {
   if (imported && !report.active) return
   const fresh =
     force || imported || !report.rows?.length || (active?.end !== report.active?.end && report.active)
-  imported = null
+  imported = false
   ;({ rows = [], active, reason } = report)
   if (fresh) reset()
   render()
 }
 async function read(file) {
   if (!file) return
+  if (active) return fail(Error("Stop recording before importing a file."))
   try {
     if (file.size > 25 * 1024 * 1024) throw Error("Report exceeds 25 MiB.")
     const parsed = Faultline.parseReport(JSON.parse(await file.text()))
     if (active) throw Error("Stop recording before importing a file.")
-    imported = parsed
+    imported = true
     rows = parsed
     reset()
     render()

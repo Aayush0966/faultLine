@@ -76,11 +76,6 @@ async function main() {
     fs.mkdirSync("artifacts", { recursive: true })
     const capture = async (p, name) => {
       await p.evaluate(() => document.fonts.ready)
-      if (["home", "mobile", "recording", "popup", "check"].includes(name)) {
-        const shot = await p.screenshot({ type: "jpeg", quality: 81, animations: "disabled" })
-        for (const part of shot.toString("base64").match(/.{1,6000}/g))
-          console.log("DOCS-" + name + " " + part)
-      }
       await p.screenshot({ path: "artifacts/" + name + ".png", animations: "disabled", fullPage: true })
       assert.ok(
         await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
@@ -114,12 +109,13 @@ async function main() {
     await page.emulateMedia({ reducedMotion: "reduce" })
     await page.setViewportSize({ width: 320, height: 680 })
     await capture(page, "compact")
+    await page.unroute("**/*")
     await page.goto(base + "dashboard.html")
     await page.waitForSelector("#empty")
     assert.equal(await overlayVisible(page), false, "Idle browser controls leaked onto the dashboard")
     await capture(page, "dashboard")
-    await page.close()
     const popup = await context.newPage()
+    await page.close()
     const target = await context.newPage()
     await target.goto(origin)
     await target.bringToFront()
@@ -227,6 +223,8 @@ async function main() {
     await board.setViewportSize({ width: 390, height: 844 })
     await capture(board, "report")
     assert.match(await board.innerText("#latency"), /P95/)
+    await board.click("#theme")
+    await capture(board, "report-light")
     await board.click('[data-filter="Failed"]')
     await board.fill("#query", "missing")
     assert.equal(await board.locator("#list button").count(), 1)

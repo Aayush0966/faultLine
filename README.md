@@ -33,6 +33,8 @@ Click **Check page** in the popup. This reads the current tab without starting a
 
 Checks cover up to 3,000 elements in the main document’s light DOM and show the first 40 findings. They do not inspect iframes or closed shadow roots. A page check reflects any active network tests and any earlier activity still in the timing buffer. For a clean baseline, stop tests and reload before scanning.
 
+![Page check results for a local test page](docs/check.jpg)
+
 ## Daily checks
 
 | Mode         | Behavior                                                                               | Check                                                               |
@@ -62,7 +64,7 @@ The dashboard flags HTTP errors, network failures, requests taking at least 1 s 
 <details>
 <summary>Extension controls</summary>
 
-![HTTP test settings for the current tab](docs/popup.jpg)
+![Monitoring and test options in the toolbar](docs/popup.jpg)
 
 </details>
 

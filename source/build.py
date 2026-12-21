@@ -20,7 +20,7 @@ web = ["LICENSES.txt", "mark.svg", "inter.woff", "jet.woff", "main.css", "ui.js"
 shared = web + ["scan.js", "check.html", "check.js", "core.js", "dashboard.html", "dashboard.js",
                 "popup.html", "popup.js", *chrome["icons"].values()]
 # Remove leftovers from older builds that served the report viewer publicly.
-for old in [*set(shared).difference(web), "range.webp"]:
+for old in (set(shared) - set(web)) | {"range.webp"}:
     (assets / old).unlink(missing_ok=True)
 for name in ["index.html", "site.css", "terrain.js"]:
     copyfile(root / name, site / name)
