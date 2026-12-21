@@ -19,7 +19,7 @@ jobs:
           node-version: 22
       - name: Check JavaScript and run unit tests
         run: |
-          for file in extension/*.js source/firefox/*.js tests/*.cjs; do node --check "$file"; done
+          for file in extension/*.js source/firefox/*.js tests/*.js tests/*.cjs; do node --check "$file"; done
           node --test tests/*.test.js
       - name: Package website and extension
         run: |
