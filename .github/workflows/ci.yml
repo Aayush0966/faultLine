@@ -1,34 +1,42 @@
 name: CI
-
 on:
   push:
     branches: [main]
   pull_request:
-
 permissions:
   contents: read
-
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
-
 jobs:
   check:
-    name: Static checks
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - name: Check JavaScript syntax
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Check JavaScript and run unit tests
         run: |
-          node --check source/app.js
-          node --check extension/app.js
-      - name: Check Python syntax
-        run: python3 -m py_compile source/build.py
-      - name: Validate extension manifest
-        run: python3 -m json.tool extension/manifest.json > /dev/null
-      - name: Check entry points exist
+          for file in extension/*.js tests/*.cjs; do node --check "$file"; done
+          node --test tests/*.test.js
+      - name: Package website and extension
         run: |
-          test -f index.html
-          test -f extension/popup.html
-          test -f extension/dashboard.html
+          python3 source/build.py
+          unzip -t public/faultline.zip
+      - uses: actions/upload-artifact@v6
+        with:
+          name: faultline-extension
+          path: public/faultline.zip
+      - name: Exercise the unpacked extension and dashboard in Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install chromium
+          node tests/browser.cjs
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: browser-screenshots
+          path: artifacts/
+          if-no-files-found: ignore

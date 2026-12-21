@@ -1,7 +1,7 @@
-## What changed
+## Changes
 
-## How it was checked
+## Verification
 
-- [ ] Dashboard previewed in a browser
-- [ ] Extension loaded unpacked (if extension files changed)
-- [ ] `node --check` passes for changed JavaScript
+- [ ] Unit tests, packaging and Chromium checks pass
+- [ ] Verified affected layouts in light and dark modes
+- [ ] Checked request scope, stop behavior and report privacy

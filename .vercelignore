@@ -1,4 +1,5 @@
-extension
-source
-docs
+tests
 README.md
+CONTRIBUTING.md
+public
+docs
