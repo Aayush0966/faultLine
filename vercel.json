@@ -1,4 +1,5 @@
 {
+  "git": { "deploymentEnabled": { "extension-only-scan": false } },
   "buildCommand": "python3 source/build.py",
   "outputDirectory": "public",
   "headers": [

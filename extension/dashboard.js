@@ -1,5 +1,7 @@
 const { issue, advice, slow, large } = Faultline
 const pageSize = 50
+let session = {},
+  imported = false
 let rows = [],
   active,
   reason = "",
@@ -124,11 +126,14 @@ function render() {
   const hosts = new Set(rows.map((r) => r.origin))
   $("#results").hidden = !any
   $("#empty").hidden = any
-  $("#export").hidden = !any
+  $("#har").hidden = $("#export").hidden = !any
   $("#clear").hidden = !any || !!active
-  $("#import").hidden = $("#browse").hidden = ext
+
+  $("#back").hidden = !imported
+  $("#browse").hidden = !!active
+  $("#import").hidden = !any || !!active
   $("#stop").hidden = $("#dot").hidden = !active
-  text("#source", ext ? reason || "Extension" : "Local analysis")
+  text("#source", imported ? "Imported report" : reason || "Network")
   clock()
   text(
     "#title",
@@ -141,19 +146,19 @@ function render() {
       ? active.mode === "watch"
         ? "Monitoring same-origin traffic"
         : "Testing GET requests starting with " + active.path
-      : any
-        ? ext
+      : imported
+        ? "Local file · only in this tab"
+        : any
           ? "Last recording · up to 1,000 requests"
-          : "Imported report · stored in this tab"
-        : "Inspect requests and pinpoint failures in your browser.",
+          : "Inspect requests and pinpoint failures in your browser.",
   )
-  if (ext) {
+  if (!any) {
     text("#emptyTitle", active ? "Listening for requests…" : "Ready to record")
     text(
       "#tip",
       active
         ? "Return to the selected tab and reload or repeat a user action."
-        : "Open a website, click the Faultline extension and start monitoring. Requests will appear here.",
+        : "Open your site, click Faultline and start monitoring. Or drop a HAR or Faultline JSON file here to review a previous session.",
     )
   }
   if (!any) return
@@ -169,8 +174,8 @@ function render() {
 }
 function select(key) {
   filter = key
-  for (const button of $("#filters").children)
-    button.setAttribute("aria-pressed", key === button.textContent)
+  for (const button of $("#metrics").children)
+    button.setAttribute("aria-pressed", key === button.dataset.filter)
   page = 0
   showRows()
 }
@@ -184,7 +189,7 @@ function reset() {
   text("#endpoint", "")
   text("#error", "")
 }
-for (const button of $("#filters").children) button.onclick = () => select(button.textContent)
+for (const button of $("#metrics").children) button.onclick = () => select(button.dataset.filter)
 $("#query").oninput = $("#order").onchange = () => select(filter)
 $("#prev").onclick = () => {
   page--
@@ -195,11 +200,15 @@ $("#next").onclick = () => {
   showRows()
 }
 $("#help").onclick = () => $("#guide").showModal()
-$("#export").onclick = () => {
-  const blob = new Blob([JSON.stringify({ faultline: 1, rows })], { type: "application/json" })
+$("#har").onclick = () => download(true)
+$("#export").onclick = () => download(false)
+function download(asHar) {
+  const blob = new Blob([JSON.stringify(asHar ? har(rows) : { faultline: 1, rows })], {
+    type: "application/json",
+  })
   const link = document.createElement("a")
   link.href = URL.createObjectURL(blob)
-  link.download = "faultline-" + Date.now() + ".json"
+  link.download = "faultline-" + Date.now() + (asHar ? ".har" : ".json")
   link.click()
   setTimeout(() => URL.revokeObjectURL(link.href), 1000)
 }
@@ -208,62 +217,61 @@ $("#clear").onclick = () => $("#confirm").showModal()
 $("#confirm").onclose = () => {
   if ($("#confirm").returnValue !== "yes") return
   $("#confirm").returnValue = ""
-  if (ext) request("clear").catch(fail)
-  else {
-    rows = []
-    reset()
-    render()
-  }
+  if (imported) backToSession()
+  else request("clear").catch(fail)
+}
+function backToSession() {
+  imported = false
+  update(session, true)
+}
+function update(report = {}, force = false) {
+  session = report
+  // A recording started from the popup takes priority over an imported file.
+  if (imported && !report.active) return
+  const fresh =
+    force || imported || !report.rows?.length || (active?.end !== report.active?.end && report.active)
+  imported = false
+  ;({ rows = [], active, reason } = report)
+  if (fresh) reset()
+  render()
 }
 async function read(file) {
   if (!file) return
+  if (active) return fail(Error("Stop recording before importing a file."))
   try {
     if (file.size > 25 * 1024 * 1024) throw Error("Report exceeds 25 MiB.")
-    rows = Faultline.parseReport(JSON.parse(await file.text()))
+    const parsed = Faultline.parseReport(JSON.parse(await file.text()))
+    if (active) throw Error("Stop recording before importing a file.")
+    imported = true
+    rows = parsed
     reset()
     render()
   } catch (e) {
     fail(e instanceof SyntaxError ? Error("Invalid JSON. Choose a HAR or Faultline export.") : e)
   }
 }
-if (ext) {
-  $("#checksLink").hidden = false
-  $("#brand").href = "dashboard.html"
-  $("#setupLink").hidden = true
-  text(
-    "#guideText",
-    "Use Check page for speed and layout, or start recording for live traffic. Reload or repeat the action. Only same-origin traffic appears here. Export before starting another recording. The latest 1,000 requests stay in this browser session.",
-  )
-  $("#stop").onclick = () => request("stop").catch(fail)
-  function update(report = {}) {
-    const fresh = !report.rows?.length || (active?.end !== report.active?.end && report.active)
-    ;({ rows = [], active, reason } = report)
-    if (fresh) reset()
-    render()
-  }
-  api.storage.session.onChanged.addListener(({ report }) => {
-    if (report) update(report.newValue)
-  })
-  api.storage.session
-    .get("report")
-    .then((data) => update(data.report))
-    .catch(fail)
-  setInterval(clock, 500)
-} else {
-  $("#browse").onclick = $("#import").onclick = () => $("#file").click()
-  $("#file").onchange = (e) => {
-    read(e.target.files[0])
-    e.target.value = ""
-  }
-  document.ondragover = (e) => {
-    e.preventDefault()
-    document.body.classList.add("hovering")
-  }
-  document.ondragleave = () => document.body.classList.remove("hovering")
-  document.ondrop = (e) => {
-    e.preventDefault()
-    document.body.classList.remove("hovering")
-    read(e.dataTransfer.files[0])
-  }
-  render()
+$("#stop").onclick = () => request("stop").catch(fail)
+$("#back").onclick = backToSession
+api.storage.session.onChanged.addListener(({ report }) => {
+  if (report) update(report.newValue)
+})
+api.storage.session
+  .get("report")
+  .then((data) => update(data.report))
+  .catch(fail)
+setInterval(clock, 500)
+$("#browse").onclick = $("#import").onclick = () => $("#file").click()
+$("#file").onchange = (e) => {
+  read(e.target.files[0])
+  e.target.value = ""
+}
+document.ondragover = (e) => {
+  e.preventDefault()
+  document.body.classList.add("hovering")
+}
+document.ondragleave = () => document.body.classList.remove("hovering")
+document.ondrop = (e) => {
+  e.preventDefault()
+  document.body.classList.remove("hovering")
+  read(e.dataTransfer.files[0])
 }

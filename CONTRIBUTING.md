@@ -4,12 +4,13 @@ Use a development profile and test against a local site you control. Keep person
 
 ## Layout
 
-- `index.html` is the landing page. Run the build before testing the download.
-- `extension/` is loadable directly. The popup configures a session and the Manifest V3 worker owns the debugger. The dashboard reads session storage inside Chrome and accepts local report files on the web.
+- `index.html` is the landing page. The homepage uses `site.css` and `layers.js`. Run the build before testing downloads.
+- `extension/` is loadable directly. The popup configures a session and the Manifest V3 worker owns the debugger. The dashboard reads extension session storage and imports local files in Chrome and Firefox.
 - `extension/scan.js` reads timing and layout in the selected document. Injected functions must be self-contained. `extension/check.js` renders, rechecks and exports the report.
-- `extension/core.js` contains request matching, validation and reporting rules. The site and extension use the same dashboard, styles, fonts and script files.
+- `extension/core.js` contains request matching, validation and reporting rules. The site and extension share base styles, fonts and theme controls. Dashboard and page checks ship only in extension packages.
 - `source/firefox/` contains Firefox’s browser-specific manifest fields, WebRequest backend and HTTP test script. The build adds the shared UI, icons and version.
 - `source/build.py` copies the public assets and packages both extensions. Update its allowlist when adding a file.
+- `extension/crawl.js` handles discovery, scheduling, scoring and comparison. `observe.js` owns temporary tabs and browser listeners. `site.js` saves checkpoints and reports. `tests/site.cjs` exercises the packaged extension against a local HTTP fixture.
 
 ## Verify a change
 
@@ -25,12 +26,12 @@ python3 -m zipfile -t public/faultline-firefox.zip
 For Chromium integration checks, install the test tools locally.
 
 ```sh
-npm install --no-save --no-package-lock playwright@1.56.1
+npm add --no-save --no-package-lock playwright@1.56.1
 npx playwright install chromium
 node tests/browser.cjs
 ```
 
-The test serves a loopback fixture and extracts the built ZIP into a temporary directory and runs the extension with access to that host. This allows headless Chrome to read the tab URL without a toolbar click. The packaged manifest has no persistent host permissions. Screenshots go to `artifacts/`.
+The test serves a loopback fixture and extracts the built ZIP into a temporary directory and runs the extension with access to that host. This allows headless Chrome to read the tab URL without a toolbar click. The packaged Chrome extension requests selected host access only when starting a site scan. Screenshots go to `artifacts/`. Run `UPDATE_SCREENSHOTS=1 node tests/browser.cjs` to refresh the README images from the same local tests.
 
 For Firefox checks, install Firefox Desktop and geckodriver, then run the following commands in a Python virtual environment.
 
@@ -39,6 +40,6 @@ python3 -m pip install selenium==4.38.0
 python3 tests/firefox.py
 ```
 
-The test loads the built archive in a disposable profile. A second copy adds a test runner and permission for the local fixture. Before release, check the real permission prompt from the toolbar, including denial and revocation.
+The test loads the built archive in a disposable profile. A second copy adds test code and permission for the local fixture. Before release, check the real permission prompt from the toolbar, including denial and revocation.
 
 Before releasing, load the packaged extension in Chrome and start from a real toolbar click. Verify stop, navigation, tab close and debugger cancellation. Check light and dark themes, keyboard navigation and a narrow dashboard. Confirm a scoped fault leaves POST and unrelated GET requests unchanged.

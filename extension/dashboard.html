@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -8,29 +8,35 @@
     <link rel="stylesheet" href="main.css" />
     <script defer src="core.js"></script>
     <script defer src="ui.js"></script>
+    <script defer src="har.js"></script>
     <script defer src="dashboard.js"></script>
   </head>
-  <body>
+  <body class="workspace">
     <header>
-      <nav class="wrap">
-        <a href="../" class="brand" id="brand"><img src="mark.svg" alt="" />Faultline</a
-        ><span class="crumb">Dashboard</span
-        ><a class="btn" id="checksLink" href="check.html" hidden>Page check</a>
-        <button class="quiet" id="help">Guide</button><button class="square" id="theme"></button>
+      <nav class="wrap" aria-label="Workspace">
+        <a href="site.html" class="brand" aria-label="Faultline"><img src="mark.svg" alt="" />Faultline</a
+        ><a class="tab" href="site.html">Site scan</a
+        ><a class="tab" href="dashboard.html" aria-current="page">Network</a
+        ><a class="tab" href="check.html">Page check</a><button class="quiet" id="help">Guide</button
+        ><button class="square" id="theme"></button>
       </nav>
     </header>
     <main class="wrap board">
-      <section class="landscape banner">
-        <div class="eyebrow"><i id="dot" hidden></i><span id="source">Local analysis</span></div>
-        <h1 id="title">Network dashboard</h1>
-        <p id="subtitle">Inspect requests and pinpoint failures in your browser.</p>
+      <section class="banner">
+        <div>
+          <div class="eyebrow"><i id="dot" hidden></i><span id="source">Extension</span></div>
+          <h1 id="title">Network dashboard</h1>
+          <p id="subtitle">Inspect requests and pinpoint failures in your browser.</p>
+        </div>
         <div class="actions">
-          <button id="import" class="primary" data-icon="upload">Import report</button>
-          <input type="file" accept=".har,.json" id="file" hidden />
+          <button id="import" data-icon="upload">Import report</button>
+          <button id="back" data-icon="watch" hidden>Back to session</button
+          ><input type="file" accept=".har,.json" id="file" hidden />
           <button id="stop" class="danger" data-icon="stop" hidden>Stop session</button>
-          <button id="export" class="glass" data-icon="download" hidden>Export JSON</button>
+          <button id="export" data-icon="download" hidden>JSON</button
+          ><button id="har" data-icon="download" hidden>HAR</button>
           <button
-            class="glass square"
+            class="square"
             id="clear"
             aria-label="Clear report"
             title="Clear report"
@@ -40,24 +46,46 @@
         </div>
       </section>
       <p role="alert" id="error"></p>
+      <details class="recovery">
+        <summary>Recovery checklist</summary>
+        <label
+          ><input type="checkbox" /> Test GET latency, a 429 or 503, a timeout or a dropped connection on
+          staging.</label
+        >
+        <label
+          ><input type="checkbox" /> Check that the loading state ends, input is preserved and retry is
+          available.</label
+        >
+        <label
+          ><input type="checkbox" /> Stop the fault, retry once and confirm one successful request without
+          duplicates.</label
+        >
+      </details>
       <section id="empty" class="drop">
         <span data-icon="file"></span>
-        <h2 id="emptyTitle">Drop a HAR or Faultline file here</h2>
-        <p id="tip">
-          In DevTools, open Network, reload the page and export a HAR.<br />Choose a file up to 25 MiB with
-          up to 10,000 requests.
-        </p>
-        <button id="browse">Choose file</button>
+        <h2 id="emptyTitle">Ready to record</h2>
+        <p id="tip">Open your site, click Faultline and start monitoring.</p>
+        <button id="browse" class="primary" data-icon="upload">Choose file</button>
       </section>
-      <div id="results" hidden>
-        <section id="metrics">
-          <div>Requests<strong id="total"></strong></div>
-          <div>Failures<strong id="failures"></strong></div>
-          <div>Slow · ≥ 1 s<strong id="slow"></strong></div>
-          <div>Large · ≥ 1 MiB<strong id="large"></strong></div>
-          <div>Tested<strong id="tested"></strong></div>
-        </section>
-        <section class="panel">
+      <div id="results" class="panel" hidden>
+        <div id="metrics" role="group" aria-label="Filter requests">
+          <button data-filter="All" aria-pressed="true">
+            <span data-icon="grid">Requests</span><strong id="total"></strong>
+          </button>
+          <button data-filter="Failed">
+            <span data-icon="http">Failed</span><strong id="failures"></strong>
+          </button>
+          <button data-filter="Slow" title="At least 1 second">
+            <span data-icon="delay">Slow</span><strong id="slow"></strong>
+          </button>
+          <button data-filter="Large" title="At least 1 MiB">
+            <span data-icon="file">Large</span><strong id="large"></strong>
+          </button>
+          <button data-filter="Test">
+            <span data-icon="play">Tested</span><strong id="tested"></strong>
+          </button>
+        </div>
+        <section>
           <div class="row toolbar">
             <h2>Requests</h2>
             <label class="search" data-icon="search"
@@ -74,10 +102,6 @@
             </select>
           </div>
           <p id="latency" hidden></p>
-          <div class="filters" id="filters">
-            <button aria-pressed="true">All</button><button>Failed</button><button>Slow</button
-            ><button>Large</button><button>Test</button>
-          </div>
           <div class="entry headings">
             <span>Method</span><span>Host &amp; path</span><span>Status</span><span>Duration</span
             ><span>Size</span><span>Check</span>
@@ -105,23 +129,26 @@
     <dialog id="guide">
       <form method="dialog"><button class="square" data-icon="close" aria-label="Close"></button></form>
       <h2>Capture a report</h2>
-      <p id="guideText">
-        Open DevTools on the site you’re testing. Select Network, reload and reproduce the problem. Export a
-        sanitized HAR and drop it here. Faultline JSON exports work too.
+      <p>
+        Open Faultline on your site. Choose Monitor only and reload to capture same-origin requests, or
+        Check page for speed and layout. The latest 1,000 requests stay in this browser session.
+      </p>
+      <p>
+        Drop a sanitized HAR or Faultline JSON file here to review up to 10,000 entries (25 MiB). Return to
+        your recording with Back to session.
       </p>
       <p>
         Choose a request to see timing, status and suggested checks. Copy the details into a bug report.
         Imported data clears when you reload this page.
       </p>
       <p>
-        Slow and large counts can overlap. Test requests are counted separately. Unknown durations and sizes
-        are shown as a dash.
+        Slow (at least 1 s) and large (at least 1 MiB) counts can overlap. Select a total to filter the
+        list. Test requests are counted separately. Unknown durations and sizes are shown as a dash.
       </p>
-      <a class="btn" id="setupLink" href="../#install">Install the extension</a>
     </dialog>
     <dialog id="confirm">
       <h2>Clear this report?</h2>
-      <p>This removes all current requests. Export first if you need a copy.</p>
+      <p>This clears the displayed report. Export first if you need a copy.</p>
       <form method="dialog" class="actions">
         <button>Cancel</button><button value="yes" class="danger">Clear report</button>
       </form>

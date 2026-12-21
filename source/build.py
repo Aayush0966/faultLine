@@ -16,10 +16,14 @@ for key in ("name", "version", "description", "icons"):
     gecko[key] = chrome[key]
 gecko["browser_action"] = chrome["action"]
 
-web = ["LICENSES.txt", "mark.svg", "inter.woff", "jet.woff", "range.webp",
-       "main.css", "scan.js", "check.html", "check.js", "ui.js", "core.js", "dashboard.html", "dashboard.js"]
-shared = web + ["popup.html", "popup.js", *chrome["icons"].values()]
-copyfile(root / "index.html", site / "index.html")
+web = ["LICENSES.txt", "mark.svg", "inter.woff", "jet.woff", "main.css", "ui.js"]
+shared = web + ["site.html", "site.js", "site.css", "crawl.js", "observe.js", "console.js", "report.js", "har.js", "scan.js", "check.html", "check.js", "core.js", "dashboard.html", "dashboard.js",
+                "popup.html", "popup.js", *chrome["icons"].values()]
+# Remove leftovers from older builds that served the report viewer publicly.
+for old in (set(shared) - set(web)) | {"range.webp"}:
+    (assets / old).unlink(missing_ok=True)
+for name in ["index.html", "site.css", "layers.js", "layers.webp"]:
+    copyfile(root / name, site / name)
 for name in web:
     copyfile(ext / name, assets / name)
 
@@ -32,3 +36,10 @@ with ZipFile(site / "faultline-firefox.zip", "w", compression=ZIP_DEFLATED) as a
     archive.writestr("manifest.json", json.dumps(gecko, indent=2))
     for name in ["background.js", "http.js"]:
         archive.write(firefox / name, name)
+
+(site / "terrain.js").unlink(missing_ok=True)
+(site / "signal.js").unlink(missing_ok=True)
+# Keep only current distribution archives in generated output.
+for old in site.glob("faultline*.zip"):
+    if old.name not in {"faultline.zip", "faultline-firefox.zip"}:
+        old.unlink()

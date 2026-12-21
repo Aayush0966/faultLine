@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -10,13 +10,13 @@
     <script src="scan.js" defer></script>
     <script src="check.js" defer></script>
   </head>
-  <body>
+  <body class="workspace">
     <header>
-      <nav class="wrap">
-        <a href="dashboard.html" class="brand"><img src="mark.svg" alt="" />Faultline</a>
-        <span class="crumb">Page check</span>
-        <a class="btn" href="dashboard.html" data-icon="watch">Network</a>
-        <button class="square" id="theme"></button>
+      <nav class="wrap" aria-label="Workspace">
+        <a href="site.html" class="brand" aria-label="Faultline"><img src="mark.svg" alt="" />Faultline</a
+        ><a class="tab" href="site.html">Site scan</a><a class="tab" href="dashboard.html">Network</a
+        ><a class="tab" href="check.html" aria-current="page">Page check</a
+        ><button class="square" id="theme"></button>
       </nav>
     </header>
     <main class="wrap board inspection">
@@ -25,19 +25,20 @@
         <span data-icon="scan"></span>
         <h2>No page checked yet</h2>
         <p id="instructions">Open Faultline on a site you control and select Check page.</p>
-        <a class="btn primary" id="home" href="../#checks" hidden>Go to daily checks</a>
       </section>
       <div id="inspection" hidden>
-        <section class="landscape banner">
-          <div class="eyebrow" id="checkedAt"></div>
-          <h1 id="domain"></h1>
-          <p id="route"></p>
+        <section class="banner">
+          <div>
+            <div class="eyebrow" id="checkedAt"></div>
+            <h1 id="domain"></h1>
+            <p id="route"></p>
+          </div>
           <div class="actions">
             <button id="again" class="primary" data-icon="scan">Check again</button>
-            <button id="save" class="glass" data-icon="download">Save report</button>
+            <button id="save" data-icon="download">Save report</button>
             <button
               id="remove"
-              class="square glass"
+              class="square"
               data-icon="trash"
               title="Clear page check"
               aria-label="Clear page check"

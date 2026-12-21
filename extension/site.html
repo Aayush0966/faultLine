@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Site scan · Faultline</title>
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="main.css" />
+    <link rel="stylesheet" href="site.css" />
+    <script defer src="core.js"></script>
+    <script defer src="ui.js"></script>
+    <script defer src="har.js"></script>
+    <script defer src="scan.js"></script>
+    <script defer src="crawl.js"></script>
+    <script defer src="observe.js"></script>
+    <script defer src="report.js"></script>
+    <script defer src="site.js"></script>
+  </head>
+  <body class="workspace">
+    <header>
+      <nav class="wrap" aria-label="Workspace">
+        <a href="site.html" class="brand" aria-label="Faultline"><img src="mark.svg" alt="" />Faultline</a>
+        <a class="tab" href="site.html" aria-current="page">Site scan</a>
+        <a class="tab" href="dashboard.html">Network</a><a class="tab" href="check.html">Page check</a>
+        <button class="square" id="theme"></button>
+      </nav>
+    </header>
+    <main class="wrap board">
+      <section class="banner">
+        <div>
+          <div class="eyebrow" id="stage">Whole-site scan</div>
+          <h1 id="title">Scan a site</h1>
+          <p id="summary"></p>
+        </div>
+        <div class="actions" id="tools" hidden>
+          <button data-icon="download" id="json">JSON</button
+          ><button data-icon="download" id="har">HAR</button>
+          <button id="again" class="primary" data-icon="play">New scan</button>
+        </div>
+      </section>
+      <p role="alert" id="error"></p>
+      <section id="setup" class="columns">
+        <form class="panel setup" id="run">
+          <h2>Scan settings</h2>
+          <label
+            >Start page<input id="url" readonly placeholder="Open Faultline on a website to start"
+          /></label>
+          <div class="pair">
+            <label>Max pages<input id="limit" type="number" min="1" max="200" value="30" required /></label>
+            <label
+              >Parallel tabs<input id="parallel" type="number" min="1" max="4" value="2" required
+            /></label>
+            <label
+              >Timeout (s)<input id="timeout" type="number" min="3" max="60" value="15" required
+            /></label>
+          </div>
+          <p>
+            Faultline checks sitemap.xml, rendered links and common paths on this origin. Only scan sites
+            you control. Pages use your browser login and may run site scripts.
+          </p>
+          <button class="primary wide" id="start" data-icon="play" disabled>Start scan</button>
+          <button type="button" id="resume" hidden>Resume paused scan</button>
+          <p class="muted">
+            Keep this tab open in the background. Closing the tab or browser pauses the scan after the last
+            saved batch. Reopen Faultline to resume. Temporary Firefox installs may lose saved data on
+            restart.
+          </p>
+        </form>
+        <div>
+          <section class="setup panel">
+            <h2>Saved scans</h2>
+            <div id="history"></div>
+            <button id="forget" data-icon="trash" hidden>Clear saved scans</button>
+          </section>
+          <details class="limits" open>
+            <summary>Browser limits</summary>
+            <p>
+              The extension sandbox may hide requests, exceptions and headers. Checks use your current
+              viewport and mobile viewport settings. They cannot reproduce a separate phone. Query variants,
+              action links and other origins are excluded. Hosts and paths stay in this browser unless
+              exported.
+            </p>
+          </details>
+        </div>
+      </section>
+      <section hidden id="busy" class="setup panel">
+        <h2 id="count">Discovering pages…</h2>
+        <progress id="meter"></progress>
+        <p role="status" id="progress"></p>
+        <button id="cancel" data-icon="stop">Cancel scan</button>
+      </section>
+      <section hidden id="report">
+        <div id="scores" aria-label="Filter by category"></div>
+        <details class="limits">
+          <summary id="coverage"></summary>
+          <p id="notes"></p>
+        </details>
+        <div class="toolbarScan">
+          <div id="priorities" role="group" aria-label="Priority">
+            <button value="">All</button><button value="High">High</button
+            ><button value="Medium">Medium</button><button value="Low">Low</button>
+          </div>
+          <select id="category" aria-label="Category"></select
+          ><select id="page" aria-label="Page"></select>
+          <select id="state" aria-label="Compare scans"></select>
+          <button id="reset">Reset</button>
+        </div>
+        <div id="split">
+          <section class="inbox">
+            <h2>Issues <span id="total"></span></h2>
+            <div id="list"></div>
+            <button id="more" hidden>Show more</button>
+          </section>
+          <article id="detail" tabindex="-1"></article>
+        </div>
+        <details class="limits">
+          <summary>Pages and discovery paths</summary>
+          <div id="routes"></div>
+        </details>
+      </section>
+    </main>
+  </body>
+</html>
