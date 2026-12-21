@@ -82,21 +82,23 @@ async function main() {
       )
     }
     // Apply deployed headers to the website only. The tab under test must still be able to fetch.
-    const headers = require("../vercel.json").headers[0].headers
+    const headers = Object.fromEntries(
+      require("../vercel.json").headers[0].headers.map(({ key, value }) => [key, value]),
+    )
     await page.route("**/*", async (route) => {
       if (!route.request().isNavigationRequest()) return route.continue()
       const response = await route.fetch()
-      const overrides = Object.fromEntries(headers.map(({ key, value }) => [key, value]))
-      await route.fulfill({ response, headers: { ...response.headers(), ...overrides } })
+      await route.fulfill({ response, headers: { ...response.headers(), ...headers } })
     })
     await page.goto(origin)
-    console.log("Overlay visible under deployed policy:", await overlayVisible(page))
+    assert.equal(await overlayVisible(page), false, "Idle browser controls leaked onto the landing page")
     await capture(page, "home")
     await page.click("#theme")
     await page.setViewportSize({ width: 390, height: 844 })
     await capture(page, "mobile")
     await page.click("nav .btn")
     await page.waitForSelector("#empty")
+    assert.equal(await overlayVisible(page), false, "Idle browser controls leaked onto the dashboard")
     await capture(page, "dashboard")
     const popup = await context.newPage()
     const target = await context.newPage()
