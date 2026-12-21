@@ -89,7 +89,20 @@ module.exports = async function testSite(context, base, capture) {
     await viewer.click("#cancel")
     await viewer.waitForSelector("#setup:not([hidden])")
     assert.match(await viewer.textContent("#error"), /cancelled/)
-    console.log("Whole-site discovery, evidence, filters, downloads, comparison and cancellation passed.")
+    // Reload after the first batch to exercise the same persisted checkpoint used on restart.
+    await viewer.setViewportSize({ width: 1280, height: 800 })
+    await viewer.fill("#parallel", "1")
+    await viewer.click("#start")
+    await viewer.waitForFunction(() => document.querySelector("#count").textContent.startsWith("1 of "))
+    const before = paths.filter((p) => p === "/store").length
+    await viewer.reload()
+    await viewer.click("#resume")
+    await viewer.waitForSelector("#report:not([hidden])", { timeout: 24000 })
+    assert.equal(paths.filter((p) => p === "/store").length, before)
+    assert.equal(await viewer.locator("#routes button").count(), 3)
+    console.log(
+      "Whole-site discovery, evidence, filters, downloads, comparison, cancellation and resume passed.",
+    )
   } finally {
     await viewer.close()
     server.close()

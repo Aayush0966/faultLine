@@ -34,6 +34,19 @@ Discovery checks the origin’s sitemap, linked pages and conventional paths. Gu
 
 Scans open temporary inactive tabs with the browser’s current login. Page scripts can change data or send analytics. Use a test profile on staging. The extension skips common action URLs, downloads and query variants. It cannot discover every application state. Browser restrictions, cross-origin resources, caches, background throttling and delayed requests can limit coverage. Checks inspect the current viewport and mobile viewport declaration, without device emulation.
 
+![Site scan report with a failed GET and suggested checks](docs/scan-report.jpg)
+
+<details>
+<summary>Compare scans and review the narrow layout</summary>
+
+These screenshots show the extension inspecting a local test site before and after its API and page were fixed.
+
+![Fixed findings with the original evidence](docs/scan-compare.jpg)
+
+![Report at a 390 px window width](docs/scan-mobile.jpg)
+
+</details>
+
 ## Check a page
 
 Click **Check page** in the popup. This reads the current tab without starting a recording or requesting additional files.
