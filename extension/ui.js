@@ -1,5 +1,7 @@
 const $ = (selector) => document.querySelector(selector)
-const ext = location.protocol === "chrome-extension:"
+const firefox = location.protocol === "moz-extension:"
+const ext = firefox || location.protocol === "chrome-extension:"
+const api = firefox ? globalThis.browser : globalThis.chrome
 const paths = {
   moon: "M21 13A9 9 0 1 1 11 3a8 8 0 0 0 10 10Z",
   sun: "M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0",
@@ -59,6 +61,9 @@ function countdown(session) {
   return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0")
 }
 async function request(action, extra = {}) {
-  const result = await chrome.runtime.sendMessage({ action, ...extra })
+  const result = await api.runtime.sendMessage({ action, ...extra })
   if (result?.error) throw Error(result.error)
 }
+
+const firefoxInstall = $("#firefox-install")
+if (firefoxInstall && navigator.userAgent.includes("Firefox/")) firefoxInstall.open = true
