@@ -64,3 +64,6 @@ async function request(action, extra = {}) {
   const result = await api.runtime.sendMessage({ action, ...extra })
   if (result?.error) throw Error(result.error)
 }
+
+const firefoxInstall = $("#firefox-install")
+if (firefoxInstall && navigator.userAgent.includes("Firefox/")) firefoxInstall.open = true

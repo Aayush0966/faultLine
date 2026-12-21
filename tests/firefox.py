@@ -7,12 +7,12 @@ import threading
 from zipfile import ZipFile
 
 from selenium import webdriver
-from selenium.webdriver.support.ui import WebDriverWait
+
 
 HOST = "127.0.0.1"
 PACKAGE = Path("public/faultline-firefox.zip").resolve()
 ADDON = "faultline@lowkeybuilds.dev"
-UUID = "4390a9c2-d5d6-4323-ae2e-4d57f1194dbc"
+finished = threading.Event()
 
 
 class Site(BaseHTTPRequestHandler):
@@ -25,7 +25,13 @@ class Site(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    do_POST = do_GET
+    def do_POST(self):
+        if self.path != "/checks":
+            return self.do_GET()
+        self.server.result = self.rfile.read(int(self.headers["Content-Length"])).decode()
+        self.send_response(204)
+        self.end_headers()
+        finished.set()
 
 
 # The toolbar would normally grant access. Grant loopback to the test copy only
@@ -97,14 +103,16 @@ async function run() {
   await wait(async()=>!(await report()).active,"tab close")
   document.title="Passed"
 }
-run().catch(e=>document.title="Failed: "+e.message+" "+e.stack)
+run().catch(e=>document.title="Failed: "+e.message+" "+e.stack).finally(()=>
+  fetch(location.hash.slice(1)+"checks",{method:"POST", body:document.title})
+)
 """
 
 
 def run():
     options = webdriver.FirefoxOptions()
     options.add_argument("-headless")
-    options.set_preference("extensions.webextensions.uuids", json.dumps({ADDON: UUID}))
+
     with tempfile.TemporaryDirectory() as folder, ThreadingHTTPServer((HOST, 0), Site) as site:
         threading.Thread(target=site.serve_forever, daemon=True).start()
         with webdriver.Firefox(options=options) as driver:
@@ -117,6 +125,9 @@ def run():
                 assert "debugger" not in meta["permissions"]
                 assert all("://" not in p for p in meta["permissions"])
                 meta["permissions"].append("http://127.0.0.1/*")
+                meta["background"]["scripts"].append("launch.js")
+                origin = f"http://{HOST}:{site.server_port}/"
+                dest.writestr("launch.js", 'browser.tabs.create({url:browser.runtime.getURL("check.html") + "#' + origin + '"})')
                 for name in source.namelist():
                     if name != "manifest.json":
                         dest.writestr(name, source.read(name))
@@ -124,14 +135,17 @@ def run():
                 dest.writestr("check.html", '<body><script src="check.js"></script></body>')
                 dest.writestr("check.js", CHECK)
             driver.install_addon(str(package), temporary=True)
-            driver.get(f"moz-extension://{UUID}/check.html#http://{HOST}:{site.server_port}/")
             try:
-                WebDriverWait(driver, 35).until(lambda d: d.title.startswith(("Passed", "Failed")))
-                assert driver.title == "Passed", driver.title
+                assert finished.wait(45), "No result received from Firefox"
+                print("Firefox test", site.result)
+                assert site.result == "Passed", site.result
             finally:
-                print("Firefox test", driver.title)
                 Path("artifacts").mkdir(exist_ok=True)
-                driver.save_screenshot("artifacts/firefox.png")
+                for tab in driver.window_handles:
+                    driver.switch_to.window(tab)
+                    print("Test tab", driver.title)
+                    if driver.current_url.startswith("moz-extension://"):
+                        driver.save_screenshot("artifacts/firefox.png")
         site.shutdown()
 
 

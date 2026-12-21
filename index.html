@@ -6,7 +6,7 @@
     <title>Faultline · Browser testing for web developers</title>
     <meta
       name="description"
-      content="Inspect real network requests, test failure states in one Chrome tab and review HAR files locally."
+      content="Inspect real network requests, test failure states in one browser tab and review HAR files locally."
     />
     <link rel="icon" href="extension/mark.svg" />
     <link rel="stylesheet" href="extension/main.css" />
@@ -26,8 +26,8 @@
         <div class="eyebrow"><i></i> Browser testing toolkit</div>
         <h1>Find the cracks<br /><em>before you ship.</em></h1>
         <p>
-          See which requests fail, slow down an API, and check how your site recovers. All in one Chrome
-          tab.
+          See which requests fail, slow down an API, and check how your site recovers. In one Chrome or
+          Firefox tab.
         </p>
         <div class="actions">
           <a class="btn primary" href="#install" data-icon="download">Get the extension</a>
@@ -72,19 +72,43 @@
       <section id="install" class="split">
         <div>
           <div class="eyebrow">02 &nbsp; / &nbsp; Setup</div>
-          <h2>Install for Chrome</h2>
-          <p>Chrome 118 or later. No account required.</p>
-          <a class="btn primary" href="faultline.zip" download data-icon="download">Download extension</a>
+          <h2>Get the extension</h2>
+          <p>For desktop browsers. Choose your browser to see the steps.</p>
         </div>
-        <ol>
-          <li>Extract the ZIP to a folder you’ll keep.</li>
-          <li>Open <code>chrome://extensions</code> and enable <strong>Developer mode</strong>.</li>
-          <li>
-            Choose <strong>Load unpacked</strong> and select the folder containing
-            <code>manifest.json</code>.
-          </li>
-          <li>Open a site you control. Click Faultline and start with <strong>Monitor only</strong>.</li>
-        </ol>
+        <div>
+          <details name="browser" id="chrome-install" open>
+            <summary>Chrome 118+</summary>
+            <ol>
+              <li>Extract the ZIP to a folder you’ll keep.</li>
+              <li>Open <code>chrome://extensions</code> and enable <strong>Developer mode</strong>.</li>
+              <li>
+                Click <strong>Load unpacked</strong> and choose the folder containing
+                <code>manifest.json</code>.
+              </li>
+            </ol>
+            <a class="btn primary" href="faultline.zip" download data-icon="download"
+              >Download for Chrome</a
+            >
+          </details>
+          <details name="browser" id="firefox-install">
+            <summary>Firefox 140+</summary>
+            <ol>
+              <li>Download the Firefox ZIP. Leave it zipped.</li>
+              <li>
+                Open <code>about:debugging#/runtime/this-firefox</code> and click
+                <strong>Load Temporary Add-on</strong>.
+              </li>
+              <li>
+                Choose <code>faultline-firefox.zip</code>. This unsigned build lasts until you restart
+                Firefox.
+              </li>
+              <li>Open your test site, start monitoring and allow access to that site.</li>
+            </ol>
+            <a class="btn primary" href="faultline-firefox.zip" download data-icon="download"
+              >Download for Firefox</a
+            >
+          </details>
+        </div>
       </section>
       <section id="guide" class="split">
         <div>
@@ -98,7 +122,8 @@
               Use a development or staging tab. Start monitoring, reload and repeat the flow. Export the
               baseline before starting a new session. Choose a fault and narrow the path to a read endpoint
               such as <code>/api/catalog</code>. Only same-origin fetch and XHR GET requests matching that
-              prefix are changed.
+              prefix are changed. In Firefox, HTTP error tests apply to the current page’s fetch calls only
+              and stop on reload.
             </p>
           </details>
           <details>
