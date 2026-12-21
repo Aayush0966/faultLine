@@ -3,7 +3,7 @@
 [![CI](https://github.com/Aayush0966/faultLine/actions/workflows/ci.yml/badge.svg)](https://github.com/Aayush0966/faultLine/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-MIT-17674d)](LICENSE)
 
-Test how a website handles slow APIs, HTTP failures and interrupted connections. Faultline pairs a Chromium extension with a local report viewer. No account or backend is required.
+Test how a website handles slow APIs, HTTP failures and interrupted connections. Faultline pairs Chrome and Firefox extensions with a local report viewer. No account or backend is required.
 
 ![Faultline website in dark mode](docs/home.jpg)
 
@@ -13,6 +13,14 @@ Test how a website handles slow APIs, HTTP failures and interrupted connections.
 2. Open `chrome://extensions`, enable **Developer mode**, select **Load unpacked** and choose the directory containing `manifest.json`. Use Chrome 118 or later.
 3. Open a development or staging site you control. Click Faultline, choose **Monitor only** and start recording. Reload the page or reproduce a problem.
 4. Select **Open dashboard**, filter requests and open a row for diagnostic details. Export before starting another session.
+
+## Start in Firefox
+
+1. Use Firefox Desktop 140 or later. Choose **Download for Firefox** on the website, or run the build below to create `public/faultline-firefox.zip`. Keep the ZIP intact.
+2. Open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on** and select the ZIP.
+3. Click Faultline on a site you control. Select **Monitor only**, start recording and allow access to that site. Open the dashboard to inspect live requests.
+
+The unsigned build is temporary. Load it again after a browser restart. A permanent installation requires a [Mozilla-signed package](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/).
 
 ## Daily checks
 
@@ -25,6 +33,8 @@ Test how a website handles slow APIs, HTTP failures and interrupted connections.
 | Offline      | Fails the request as disconnected                                                      | Lost input, error messages and reconnect behavior                   |
 
 Faults apply to **same-origin fetch and XHR GET requests** matching a literal path prefix in one selected tab. The default `/` matches every path. Use `/api/` to narrow it. Write methods, document navigations and third-party APIs are outside fault scope. Offline affects matching requests only. It does not toggle the device network or navigator.onLine. Service workers and caches may satisfy a request without interception.
+
+Firefox uses WebRequest to monitor loads, delay calls and cancel requests. Timeout and offline tests produce network errors. Sizes use Content-Length when available. Firefox’s HTTP error mode wraps the current document’s `window.fetch` until stop or reload. It does not change XHR, calls through a previously cached fetch function, workers or subframes. Chrome uses its debugger for HTTP errors on both fetch and XHR.
 
 Stop from the popup, dashboard or Chrome debugger banner. Recording ends after the chosen duration, on leaving the origin or on debugger disconnect. Opening DevTools can interrupt recording. Verify recovery by repeating the action after stopping.
 
@@ -46,6 +56,7 @@ The dashboard flags HTTP errors, network failures, requests taking at least 1 s 
 ## Permissions and data
 
 - **activeTab** identifies the tab selected by clicking the extension.
+- **webRequest** and **webRequestBlocking** let Firefox observe and control matching requests. Firefox requests permission for the selected host when you start. The permission may cover other ports, but the recorder checks the exact origin and tab. Revoke site access from the extension’s permissions in Firefox.
 - **debugger** lets Faultline observe network events and pause matching requests. Chrome shows a banner while attached. The permission is powerful. Use a dedicated test profile and tabs you control.
 - **storage** keeps the latest 1,000 completed requests in browser session memory. Starting a new recording, clearing the report or restarting the browser removes that history.
 
@@ -60,6 +71,6 @@ python3 source/build.py
 python3 -m http.server 8000 --bind 127.0.0.1 --directory public
 ```
 
-Open [localhost:8000](http://127.0.0.1:8000). Deploy the generated `public/` directory, including `faultline.zip`. The Vercel configuration builds this directory automatically.
+Open [localhost:8000](http://127.0.0.1:8000). Deploy the generated `public/` directory, including `faultline.zip` and `faultline-firefox.zip`. The Vercel configuration builds this directory automatically.
 
 See [contributing](CONTRIBUTING.md) for tests and architecture. [MIT license](LICENSE) · [Font licenses](extension/LICENSES.txt)
