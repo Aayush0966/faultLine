@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "minimum_chrome_version": "118",
   "name": "Faultline",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Measure page speed, find layout problems and test how your site handles slow or failed requests.",
   "permissions": ["activeTab", "scripting", "debugger", "storage"],
   "background": { "service_worker": "worker.js" },

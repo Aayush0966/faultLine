@@ -76,6 +76,11 @@ async function main() {
     fs.mkdirSync("artifacts", { recursive: true })
     const capture = async (p, name) => {
       await p.evaluate(() => document.fonts.ready)
+      if (["home", "mobile", "recording", "popup", "check"].includes(name)) {
+        const shot = await p.screenshot({ type: "jpeg", quality: 81, animations: "disabled" })
+        for (const part of shot.toString("base64").match(/.{1,6000}/g))
+          console.log("DOCS-" + name + " " + part)
+      }
       await p.screenshot({ path: "artifacts/" + name + ".png", animations: "disabled", fullPage: true })
       assert.ok(
         await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
@@ -93,17 +98,27 @@ async function main() {
     })
     await page.goto(origin)
     assert.equal(await overlayVisible(page), false, "Idle browser controls leaked onto the landing page")
+    for (const name of ["dashboard.html", "check.html", "dashboard.js", "check.js"]) {
+      assert.equal(fs.existsSync(path.join("public", "extension", name)), false)
+    }
+    assert.equal(await page.locator('a[href*="dashboard"], a[href*="check.html"]').count(), 0)
+    await page.waitForFunction(() => document.querySelector("#load").textContent.includes(" s"))
     await capture(page, "home")
     await page.click("#theme")
     await page.setViewportSize({ width: 390, height: 844 })
     await capture(page, "mobile")
-    await page.click("#selfCheck")
-    await page.waitForSelector("#timings strong")
-    await capture(page, "mobile-check")
-    await page.click("nav .btn")
+    for (const browser of ["firefox", "chrome"]) {
+      await page.click('[data-browser="' + browser + '"]')
+      await page.waitForSelector("#" + browser + "-install[open] a[download]")
+    }
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    await page.setViewportSize({ width: 320, height: 680 })
+    await capture(page, "compact")
+    await page.goto(base + "dashboard.html")
     await page.waitForSelector("#empty")
     assert.equal(await overlayVisible(page), false, "Idle browser controls leaked onto the dashboard")
     await capture(page, "dashboard")
+    await page.close()
     const popup = await context.newPage()
     const target = await context.newPage()
     await target.goto(origin)
@@ -124,8 +139,8 @@ async function main() {
       await response.text()
     })
     // Resource timing is published after the response body finishes.
-    await target.waitForFunction(() =>
-      performance.getEntriesByName(location.origin + "/slow?private=two", "resource").length > 0,
+    await target.waitForFunction(
+      () => performance.getEntriesByName(location.origin + "/slow?private=two", "resource").length > 0,
     )
     const openCheck = context.waitForEvent("page")
     await popup.click("#scan")
@@ -205,17 +220,46 @@ async function main() {
     const downloaded = board.waitForEvent("download")
     await board.click("#export")
     const report = await (await downloaded).path()
-    await page.setInputFiles("#file", report)
-    await page.waitForSelector(".Failed")
-    await capture(page, "report")
-    assert.match(await page.innerText("#latency"), /P95/)
-    await page.getByRole("button", { name: "Failed", exact: true }).click()
-    await page.fill("#query", "missing")
-    assert.equal(await page.locator("#list button").count(), 1)
-    await page.click("#clear")
-    await page.click('#confirm button[value="yes"]')
-    await page.waitForSelector("#empty")
     await stop()
+    await board.waitForSelector("#import")
+    await board.setInputFiles("#file", report)
+    await board.waitForSelector("#back")
+    await board.setViewportSize({ width: 390, height: 844 })
+    await capture(board, "report")
+    assert.match(await board.innerText("#latency"), /P95/)
+    await board.click('[data-filter="Failed"]')
+    await board.fill("#query", "missing")
+    assert.equal(await board.locator("#list button").count(), 1)
+    await board.click("#back")
+    await board.waitForSelector("#back", { state: "hidden" })
+    assert.equal(await board.inputValue("#query"), "")
+    assert.ok((await board.locator("#list button").count()) > 1)
+    await board.setInputFiles("#file", {
+      name: "capture.har",
+      mimeType: "application/json",
+      buffer: Buffer.from(
+        JSON.stringify({
+          log: {
+            entries: [
+              {
+                request: { method: "GET", url: origin + "/archive?private=test" },
+                response: { status: 200, bodySize: 410 },
+                time: 2000,
+              },
+            ],
+          },
+        }),
+      ),
+    })
+    await board.waitForSelector("#back")
+    assert.equal(await board.textContent("#total"), "1")
+    assert.ok(!(await board.innerText("#list")).includes("private"))
+    await board.click("#clear")
+    await board.click('#confirm button[value="yes"]')
+    await board.waitForSelector(".Failed")
+    await board.click("#clear")
+    await board.click('#confirm button[value="yes"]')
+    await board.waitForSelector("#empty")
     await start("http")
     assert.equal(await get("/api/ok"), 500)
     assert.equal(await get("/api/ok", "POST"), 200)

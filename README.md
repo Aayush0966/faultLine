@@ -5,14 +5,14 @@
 
 Measure page speed, find layout problems and test recovery from slow APIs, HTTP failures and interrupted connections. Faultline pairs Chrome and Firefox extensions with a local report viewer. No account or backend is required.
 
-![Faultline website in dark mode](docs/home.jpg)
+![Faultline website in light mode](docs/home.jpg)
 
 ## Start in Chrome
 
 1. Download the extension ZIP from the built website and extract it, or use the repository's `extension/` directory directly.
 2. Open `chrome://extensions`, enable **Developer mode**, select **Load unpacked** and choose the directory containing `manifest.json`. Use Chrome 118 or later.
 3. Open a development or staging site you control. Click Faultline, choose **Monitor only** and start recording. Reload the page or reproduce a problem.
-4. Select **Open dashboard**, filter requests and open a row for diagnostic details. Export before starting another session.
+4. Select **Dashboard**, filter requests and open a row for diagnostic details. Export before starting another session.
 
 ## Start in Firefox
 
@@ -24,7 +24,7 @@ The unsigned build is temporary. Load it again after a browser restart. A perman
 
 ## Check a page
 
-Click **Check page** in the popup. This reads the current tab without starting a recording or requesting additional files. You can also run **Check this page** on the homepage to measure Faultline’s own load.
+Click **Check page** in the popup. This reads the current tab without starting a recording or requesting additional files.
 
 - **Page speed** shows time to first byte, first contentful paint, largest contentful paint, cumulative layout shift and window load. Values describe a single visit and may change while content is still loading. A dash means a measurement is unavailable. The [Web Vitals](https://web.dev/articles/vitals) targets are useful for triage.
 - **Layout and images** flags horizontal overflow, clipped text, broken images, missing alternative text, oversized images and small controls. **Show on page** scrolls to the element and briefly outlines it. Resize the original tab and use **Check again** to inspect another width. Confirm each finding visually.
@@ -51,7 +51,7 @@ Stop from the popup, dashboard or Chrome debugger banner. Recording ends after t
 
 ## Review reports
 
-Open the website dashboard and choose a HAR exported from the Network panel in DevTools, or import a Faultline JSON export. Files are read in that tab. The limits are 25 MiB and 10,000 entries. Use a sanitized HAR and keep the original private.
+Open **Dashboard** in the extension and choose a HAR exported from the Network panel in DevTools, or import a Faultline JSON export. Files are read in that tab. Stop recording before importing a file. Use **Back to session** to return to the last recording. Select a request total to filter and click a row to open its side panel. The limits are 25 MiB and 10,000 entries. Use a sanitized HAR and keep the original private.
 
 The network dashboard shows median, 95th percentile and slowest durations for the filtered requests with known timings, excluding deliberate tests. P95 uses the nearest rank, so with a small sample it can equal the maximum.
 
