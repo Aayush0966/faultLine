@@ -1,7 +1,16 @@
+const site=location.hash.slice(1)
+function trace(label) {
+  browser.tabs.create({url:site+"trace?"+encodeURIComponent(label),active:false})
+}
+function finish(result) {
+  location.replace(site+"checks?"+encodeURIComponent(result))
+}
 async function run() {
+  trace("started")
   const origin = location.hash.slice(1)
   const target = await browser.tabs.create({ url: origin })
   const wait = async (fn, label) => {
+    trace(label)
     const deadline = Date.now() + 8000
     while (Date.now() < deadline) {
       if (await fn()) return
@@ -34,6 +43,7 @@ async function run() {
     await request("/api/result", "GET", 200)
   }
   async function request(path, method, expected) {
+    trace(method+path)
     const [value] = await browser.tabs.executeScript(target.id, {
       code: `(async()=>{
         const button = document.getElementById('go')
@@ -79,6 +89,4 @@ async function run() {
   await wait(async () => !(await report()).active, "tab close")
   document.title = "Passed"
 }
-run()
-  .catch((e) => (document.title = "Failed: " + e.message + " " + e.stack))
-  .finally(() => fetch(location.hash.slice(1) + "checks", { method: "POST", body: document.title }))
+run().then(()=>finish("Passed"),e=>finish("Failed: "+e.message+" "+e.stack))

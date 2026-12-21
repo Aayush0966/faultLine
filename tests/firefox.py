@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import tempfile
 import threading
+from urllib.parse import unquote
 from zipfile import ZipFile
 
 from selenium import webdriver
@@ -17,6 +18,12 @@ finished = threading.Event()
 
 class Site(BaseHTTPRequestHandler):
     def do_GET(self):
+        if self.path.startswith("/checks?"):
+            self.server.result = unquote(self.path.split("?",1)[1])
+            self.send_response(200)
+            self.end_headers()
+            finished.set()
+            return
         body = b"ok"
         if self.path == "/":
             body = b"""<!doctype html><button id="go">Request</button>
@@ -37,13 +44,7 @@ class Site(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def do_POST(self):
-        if self.path != "/checks":
-            return self.do_GET()
-        self.server.result = self.rfile.read(int(self.headers["Content-Length"])).decode()
-        self.send_response(204)
-        self.end_headers()
-        finished.set()
+    do_POST = do_GET
 
 
 def run():
