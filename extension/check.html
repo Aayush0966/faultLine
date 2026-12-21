@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Page check · Faultline</title>
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="main.css" />
+    <script src="ui.js" defer></script>
+    <script src="scan.js" defer></script>
+    <script src="check.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <nav class="wrap">
+        <a href="dashboard.html" class="brand"><img src="mark.svg" alt="" />Faultline</a>
+        <span class="crumb">Page check</span>
+        <a class="btn" href="dashboard.html" data-icon="watch">Network</a>
+        <button class="square" id="theme"></button>
+      </nav>
+    </header>
+    <main class="wrap board inspection">
+      <p id="error" role="alert"></p>
+      <section class="drop" id="noCheck" hidden>
+        <span data-icon="scan"></span>
+        <h2>No page checked yet</h2>
+        <p id="instructions">Open Faultline on a site you control and select Check page.</p>
+        <a class="btn primary" id="home" href="../#checks" hidden>Go to daily checks</a>
+      </section>
+      <div id="inspection" hidden>
+        <section class="landscape banner">
+          <div class="eyebrow" id="checkedAt"></div>
+          <h1 id="domain"></h1>
+          <p id="route"></p>
+          <div class="actions">
+            <button id="again" class="primary" data-icon="scan">Check again</button>
+            <button id="save" class="glass" data-icon="download">Save report</button>
+            <button
+              id="remove"
+              class="square glass"
+              data-icon="trash"
+              title="Clear page check"
+              aria-label="Clear page check"
+            ></button>
+          </div>
+        </section>
+        <section class="panel speed">
+          <div class="row">
+            <h2>Page speed</h2>
+            <span id="viewport"></span>
+          </div>
+          <div id="timings"></div>
+          <p id="priority"></p>
+        </section>
+        <section class="panel findings">
+          <div class="row">
+            <h2>Layout &amp; images</h2>
+            <strong id="findingCount"></strong>
+          </div>
+          <p id="scope"></p>
+          <div id="findings"></div>
+        </section>
+        <section class="panel resources">
+          <div class="row">
+            <h2>Slowest resources</h2>
+            <span id="count"></span>
+          </div>
+          <p id="summary"></p>
+          <div id="waterfall"></div>
+          <p class="key"><span>Before first byte</span><span>Download</span><span>Unsplit time</span></p>
+        </section>
+        <p class="footnote" data-icon="lock">
+          One page load, measured locally. Review hosts and paths before sharing.
+        </p>
+      </div>
+    </main>
+  </body>
+</html>

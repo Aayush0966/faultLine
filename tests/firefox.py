@@ -27,6 +27,8 @@ class Site(BaseHTTPRequestHandler):
         body = b"ok"
         if self.path == "/":
             body = b"""<!doctype html><button id="go">Request</button>
+            <div style="width:200vw">private content</div>
+            <div style="width:20px;white-space:nowrap;overflow:hidden">This will clip</div>
             <script>
               const button = document.getElementById("go")
               button.onclick = async () => {

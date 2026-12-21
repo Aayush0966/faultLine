@@ -35,12 +35,13 @@ async function main() {
   ])
   // Headless tabs cannot click Chrome's toolbar to grant activeTab. Grant the local fixture host only.
   const manifest = JSON.parse(fs.readFileSync(ext + "/manifest.json"))
-  assert.deepEqual(manifest.permissions, ["activeTab", "debugger", "storage"])
+  assert.deepEqual(manifest.permissions, ["activeTab", "scripting", "debugger", "storage"])
   assert.equal(manifest.host_permissions, undefined)
   manifest.host_permissions = ["http://127.0.0.1/*"]
   fs.writeFileSync(ext + "/manifest.json", JSON.stringify(manifest))
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, "http://localhost")
+    if (url.pathname === "/slow") return setTimeout(() => res.end("ok"), 1100)
     if (url.pathname === "/api/ok" || url.pathname === "/outside") return res.end("ok")
     const file = path.join("public", url.pathname === "/" ? "/index.html" : url.pathname)
     if (!fs.existsSync(file)) {
@@ -96,6 +97,9 @@ async function main() {
     await page.click("#theme")
     await page.setViewportSize({ width: 390, height: 844 })
     await capture(page, "mobile")
+    await page.click("#selfCheck")
+    await page.waitForSelector("#timings strong")
+    await capture(page, "mobile-check")
     await page.click("nav .btn")
     await page.waitForSelector("#empty")
     assert.equal(await overlayVisible(page), false, "Idle browser controls leaked onto the dashboard")
@@ -108,6 +112,51 @@ async function main() {
     await popup.setViewportSize({ width: 368, height: 600 })
     await popup.waitForSelector("#setup")
     await capture(popup, "popup")
+    await target.evaluate(async () => {
+      const box = document.createElement("div")
+      box.style.width = "200vw"
+      box.textContent = "private content"
+      document.body.append(box)
+      const img = new Image(64, 64)
+      img.src = "/broken?private=one"
+      document.body.append(img)
+      await fetch("/slow?private=two")
+    })
+    const openCheck = context.waitForEvent("page")
+    await popup.click("#scan")
+    const check = await openCheck
+    await check.waitForSelector("#findings .finding")
+    await capture(check, "check")
+    const result = await check.evaluate(async () => (await chrome.storage.session.get("check")).check)
+    assert.ok(result.timing.load > 0 && result.timing.ttfb >= 0)
+    assert.ok(result.findings.some((f) => f.key === "overflow"))
+    assert.ok(result.findings.some((f) => f.key === "broken"))
+    assert.ok(result.slow >= 1 && result.resources[0].wait >= 1000)
+    assert.ok(!JSON.stringify(result).includes("private"))
+    await check
+      .locator(".finding")
+      .filter({ hasText: "Horizontal overflow" })
+      .first()
+      .locator("button")
+      .click()
+    await target.waitForFunction(
+      () => document.querySelector("body > div:last-of-type").getAnimations().length > 0,
+    )
+    const exported = check.waitForEvent("download")
+    await check.click("#save")
+    assert.match(fs.readFileSync(await (await exported).path(), "utf8"), /Horizontal overflow/)
+    await target.reload()
+    await check.locator(".finding button").first().click()
+    await check.waitForSelector("#error:not(:empty)")
+    await check.click("#again")
+    await check.waitForFunction(
+      () => !document.querySelector("#again").disabled && !document.querySelector("#error").textContent,
+    )
+    assert.equal(await check.getByText("Horizontal overflow", { exact: false }).count(), 0)
+    await check.click("#remove")
+    await check.waitForSelector("#noCheck")
+    await check.close()
+    await target.bringToFront()
     await popup.click('[data-mode="http"]')
     await capture(popup, "http-test")
     const get = (url, method = "GET") =>
@@ -153,6 +202,7 @@ async function main() {
     await page.setInputFiles("#file", report)
     await page.waitForSelector(".Failed")
     await capture(page, "report")
+    assert.match(await page.innerText("#latency"), /P95/)
     await page.getByRole("button", { name: "Failed", exact: true }).click()
     await page.fill("#query", "missing")
     assert.equal(await page.locator("#list button").count(), 1)

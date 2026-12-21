@@ -14,8 +14,9 @@
     <header>
       <nav class="wrap">
         <a href="../" class="brand" id="brand"><img src="mark.svg" alt="" />Faultline</a
-        ><span class="crumb">Dashboard</span> <button class="quiet" id="help">Guide</button
-        ><button class="square" id="theme"></button>
+        ><span class="crumb">Dashboard</span
+        ><a class="btn" id="checksLink" href="check.html" hidden>Page check</a>
+        <button class="quiet" id="help">Guide</button><button class="square" id="theme"></button>
       </nav>
     </header>
     <main class="wrap board">
@@ -72,6 +73,7 @@
               <option value="bytes">Largest first</option>
             </select>
           </div>
+          <p id="latency" hidden></p>
           <div class="filters" id="filters">
             <button aria-pressed="true">All</button><button>Failed</button><button>Slow</button
             ><button>Large</button><button>Test</button>

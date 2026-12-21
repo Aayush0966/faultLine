@@ -17,7 +17,7 @@ for key in ("name", "version", "description", "icons"):
 gecko["browser_action"] = chrome["action"]
 
 web = ["LICENSES.txt", "mark.svg", "inter.woff", "jet.woff", "range.webp",
-       "main.css", "ui.js", "core.js", "dashboard.html", "dashboard.js"]
+       "main.css", "scan.js", "check.html", "check.js", "ui.js", "core.js", "dashboard.html", "dashboard.js"]
 shared = web + ["popup.html", "popup.js", *chrome["icons"].values()]
 copyfile(root / "index.html", site / "index.html")
 for name in web:
