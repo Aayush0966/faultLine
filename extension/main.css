@@ -12,37 +12,37 @@
 
 :root {
   color-scheme: dark;
-  --bg: #101923;
-  --panel: #16212e;
-  --lift: #1d2c3c;
-  --ink: #f1f5fb;
-  --muted: #aabbd0;
-  --line: #2d4056;
-  --accent: #90bdff;
-  --solid: #a2c9ff;
-  --on: #0b2855;
-  --tint: #213857;
+  --bg: #161814;
+  --panel: #1e211d;
+  --lift: #272b25;
+  --ink: #f5f4ec;
+  --muted: #b7b9ae;
+  --line: #383d33;
+  --accent: #dce991;
+  --solid: #dbe884;
+  --on: #202313;
+  --tint: #333b25;
   --warning: #ffd38c;
   --gold: #efc47a;
-  --success: #86d5c8;
+  --success: #b4d69a;
   --mono: Jet, monospace;
   --ease: cubic-bezier(0.2, 0.72, 0.25, 1);
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #f8fafc;
+  --bg: #f6f5ef;
   --panel: #fff;
-  --lift: #f0f4fa;
-  --ink: #111f33;
-  --muted: #51627a;
-  --line: #d9e1ec;
-  --accent: #1857c7;
-  --solid: #174fb9;
+  --lift: #f3f3eb;
+  --ink: #1e211c;
+  --muted: #5d6257;
+  --line: #dddecf;
+  --accent: #57641b;
+  --solid: #333921;
   --on: #fff;
-  --tint: #eaf1ff;
+  --tint: #eff2d8;
   --warning: #915904;
   --gold: #806319;
-  --success: #146b60;
+  --success: #456729;
 }
 * {
   box-sizing: border-box;
@@ -215,7 +215,7 @@ button.primary:enabled:hover,
   background: color-mix(in srgb, var(--solid), var(--ink) 12%);
   transform: translateY(-2px);
   border-color: transparent;
-  box-shadow: 0 6px 24px #12396525;
+  box-shadow: 0 6px 24px #252b1725;
 }
 
 .danger {
@@ -314,7 +314,7 @@ dialog {
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 13px;
-  box-shadow: 0 2px 5px #14274504;
+  box-shadow: 0 2px 5px #27271604;
 }
 /* Report workspace */
 
@@ -323,37 +323,173 @@ dialog {
   border-bottom: 1px solid var(--line);
 }
 .workspace .wrap {
-  width: min(1310px, 92%);
+  width: min(1240px, 92%);
 }
 .workspace nav {
-  height: 68px;
   gap: 10px;
+  height: 68px;
 }
 .workspace .brand {
-  font-size: 20px;
-  margin-right: 26px;
-}
-.workspace .brand img {
-  width: 30px;
-  height: 30px;
+  font-size: 21px;
 }
 .workspace .tab {
   display: flex;
   align-items: center;
-  height: 100%;
-  gap: 8px;
-  padding: 0 14px;
-  border-bottom: 2px solid transparent;
+  gap: 12px;
+  padding: 11px 14px;
+  font-weight: 530;
+  border-radius: 8px;
   color: var(--muted);
-  font-weight: 550;
 }
 .workspace .tab[aria-current],
 .workspace .tab:hover {
+  background: var(--tint);
   color: var(--accent);
-  border-color: currentColor;
 }
-.workspace .tab:last-of-type {
-  margin-right: auto;
+.workspace .banner h1 {
+  font:
+    clamp(30px, 3vw, 52px) Georgia,
+    serif;
+  letter-spacing: -0.045em;
+}
+.siteButton {
+  margin-top: 12px;
+  background: var(--tint);
+  color: var(--accent);
+}
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.setup {
+  padding: clamp(18px, 2.3vw, 36px);
+  margin-bottom: 20px;
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  animation: enter 0.5s var(--ease);
+}
+.setup .pair {
+  margin: 0;
+  gap: 16px;
+}
+.setup label {
+  font-weight: 530;
+  display: block;
+}
+.setup input:not([type="checkbox"]),
+.setup select {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  background: var(--bg);
+}
+.setup details {
+  padding-block: 16px;
+  border-top: 1px solid var(--line);
+}
+.setup details label,
+.setup details p {
+  margin-top: 14px;
+}
+.setup h2 {
+  font-size: 24px;
+}
+.setup p {
+  font-size: 14px;
+}
+.setup p:empty {
+  display: none;
+}
+.setup pre {
+  font: 13px/1.9 var(--mono);
+  padding: 14px 18px;
+  color: var(--accent);
+  background: var(--tint);
+  margin: 0;
+  border-radius: 7px;
+}
+.setup a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#history a {
+  display: block;
+  padding: 10px 0;
+}
+.setup input[type="checkbox"] {
+  vertical-align: middle;
+  width: 17px;
+  height: 17px;
+  margin: 0 6px 0 0;
+  accent-color: var(--accent);
+}
+@media (min-width: 1030px) {
+  .workspace {
+    padding-left: 218px;
+  }
+  .workspace header {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 218px;
+    border: 0;
+    border-right: 1px solid var(--line);
+  }
+  .workspace nav.wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    height: 100%;
+    width: 100%;
+    padding: 26px 17px;
+    gap: 6px;
+  }
+  .workspace .brand {
+    margin: 0 0 48px 9px;
+  }
+  .workspace .brand img {
+    width: 30px;
+    height: 30px;
+  }
+  .workspace .tab:last-of-type {
+    margin-bottom: auto;
+  }
+  .workspace .quiet {
+    justify-content: flex-start;
+  }
+  .workspace #theme {
+    margin-left: 6px;
+  }
+  .workspace #theme:after {
+    content: "Appearance";
+    font-size: 13px;
+  }
+  .workspace #theme {
+    width: auto;
+    justify-content: flex-start;
+    padding-left: 9px;
+  }
+  .workspace .banner {
+    padding-bottom: 25px;
+    border-bottom: 1px solid var(--line);
+  }
+}
+@media (max-width: 1029px) {
+  .workspace .tab:last-of-type {
+    margin-right: auto;
+  }
+  .workspace .brand {
+    margin-right: 8px;
+  }
+}
+@media (max-width: 830px) {
+  .columns {
+    grid-template-columns: 100%;
+  }
 }
 .board {
   padding-bottom: 48px;
@@ -624,7 +760,7 @@ dialog[open] {
   animation: enter 0.25s var(--ease);
 }
 dialog::backdrop {
-  background: #08152655;
+  background: #10130855;
   backdrop-filter: blur(2px);
 }
 dialog .square {
@@ -817,7 +953,7 @@ progress {
   }
 }
 
-@media (max-width: 950px) {
+@media (max-width: 1180px) {
   .banner {
     flex-direction: column;
     align-items: flex-start;
@@ -861,7 +997,7 @@ progress {
     margin-right: 2px;
   }
   .workspace .tab {
-    padding: 0 7px;
+    padding: 8px 6px;
     font-size: 13px;
   }
   .workspace .tab svg,
@@ -1226,5 +1362,33 @@ progress {
   #metrics button {
     padding-inline: 2px;
     font-size: 10px;
+  }
+}
+@media (max-width: 480px) {
+  .workspace nav.wrap {
+    width: 97%;
+    gap: 3px;
+  }
+  .workspace .tab {
+    font-size: 12px;
+    padding: 8px 5px;
+  }
+  .workspace nav .brand {
+    display: none;
+  }
+  .workspace .quiet {
+    font-size: 11px;
+  }
+  .workspace .banner .actions {
+    flex-wrap: wrap;
+  }
+  .setup .pair {
+    grid-template-columns: 1fr;
+  }
+}
+@media (min-width: 1030px) and (max-width: 1180px) {
+  .entry {
+    grid-template-columns: 60px minmax(0, 1fr) 52px 100px 70px 54px;
+    gap: 10px;
   }
 }

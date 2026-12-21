@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="extension/main.css" />
     <link rel="stylesheet" href="site.css" />
     <script defer src="extension/ui.js"></script>
-    <script defer src="terrain.js"></script>
+    <script defer src="signal.js"></script>
   </head>
   <body>
     <header>
@@ -27,81 +27,73 @@
     </header>
     <main>
       <section class="hero">
-        <div class="map">
-          <canvas aria-hidden="true"></canvas>
-          <div class="pin paint">
-            <span>First content <b id="paint">—</b></span>
-          </div>
-          <div class="pin load">
-            <span>Window load <b id="load">—</b></span>
-          </div>
-          <div class="pin resources">
-            <span>Resources <b id="resources">—</b></span>
-          </div>
-          <div class="legend"><i></i>Measured on this page</div>
+        <div class="eyebrow"><i></i> Site testing for developers</div>
+        <h1>One URL. <em>One report.</em></h1>
+        <p>
+          Find broken pages, slow APIs and mobile layout issues across your site. See what changed after
+          every fix.
+        </p>
+        <div class="actions">
+          <a class="btn primary" href="#install" data-browser="chrome" data-icon="chrome">Get for Chrome</a>
+          <a class="btn" href="#install" data-browser="firefox" data-icon="firefox">Get for Firefox</a>
         </div>
-        <div class="wrap">
-          <div class="eyebrow" data-icon="watch">Browser testing toolkit</div>
-          <h1>Find the cracks<br />before you <em>ship.</em></h1>
-          <p>
-            Spot layout issues, measure page speed and test how your site handles slow or failed requests.
-          </p>
-          <div class="actions">
-            <a class="btn primary" href="#install" data-browser="chrome" data-icon="chrome"
-              >Get for Chrome</a
-            >
-            <a class="btn" href="#install" data-browser="firefox" data-icon="firefox">Get for Firefox</a>
+        <div class="scope">
+          <canvas aria-hidden="true"></canvas>
+          <div class="ruler wrap">
+            <span>01 / Page signal</span><button id="motion">Pause motion</button>
           </div>
-          <small data-icon="lock">Runs locally. No account required.</small>
         </div>
       </section>
-      <section id="checks" class="wrap" aria-label="Features">
-        <article>
-          <div class="diagram">
-            <span data-icon="delay"></span
-            ><svg viewBox="0 0 110 36" aria-hidden="true">
-              <path d="M1 30h108M1 18h108M1 6h108" class="axis" />
-              <path d="M1 29h14l6-10 5 6 7-15 9 19h14l8-8 4 5 10-23 10 26h21" />
-            </svg>
-          </div>
-          <h2>Page speed</h2>
+      <section class="readings">
+        <div class="wrap">
+          <span data-icon="watch">This page</span>
+          <span>First content <b id="paint">—</b></span>
+          <span>Window load <b id="load">—</b></span>
+          <span>Resources <b id="resources">—</b></span>
+        </div>
+      </section>
+      <section class="wrap split" id="checks">
+        <div>
+          <div class="eyebrow">01 / Toolkit</div>
+          <h2>From first load<br />to <em>final check.</em></h2>
           <p>
-            See when the first content appears and which files keep visitors waiting. Separate server delays
-            from download time.
+            Run a quick check in your tab or pair the extension with the local runner for a full-site scan.
           </p>
-        </article>
-        <article>
-          <div class="diagram">
-            <span data-icon="scan"></span
-            ><svg viewBox="0 0 110 36" aria-hidden="true">
-              <path class="axis" d="M6 1v34M63 1v34M99 1v34M0 5h110M0 31h110" />
-              <path d="M6 5h46v26H6zM63 5h21v26H63zM92 12h12v19H92z" />
-            </svg>
-          </div>
-          <h2>Layout checks</h2>
-          <p>
-            Find clipped text, broken images and elements that spill off the screen. Jump straight to the
-            problem on your page.
-          </p>
-        </article>
-        <article>
-          <div class="diagram">
-            <span data-icon="watch"></span
-            ><svg viewBox="0 0 110 36" aria-hidden="true">
-              <path class="axis" d="M6 1v34M30 1v34M54 1v34M78 1v34M102 1v34" />
-              <path stroke-width="3" d="M6 6h32M23 14h40M54 22h22M66 30h36" />
-            </svg>
-          </div>
-          <h2>Network testing</h2>
-          <p>
-            Record requests in one tab. Delay an API, trigger a timeout or return a 500 to check your
-            loading and recovery states.
-          </p>
-        </article>
+        </div>
+        <div>
+          <details name="features" open>
+            <summary>Scan the whole site</summary>
+            <p>
+              Start with a URL. Follow same-site links and sitemaps, then review nine categories with
+              desktop and mobile screenshots. Open a finding to see the page and request.
+            </p>
+          </details>
+          <details name="features">
+            <summary>Check a single page</summary>
+            <p>
+              Highlight clipped text, missing images and small buttons right on your site. Inspect loading
+              times without starting a recording.
+            </p>
+          </details>
+          <details name="features">
+            <summary>Test a failure</summary>
+            <p>
+              Try slow 3G, drop requests or return 503 errors for each API path found on page load. Run form
+              and redirect checks on staging.
+            </p>
+          </details>
+          <details name="features">
+            <summary>Compare releases</summary>
+            <p>
+              Review new, fixed and recurring issues. Compare screenshots with a pixel difference view, and
+              stop a CI build on High issues.
+            </p>
+          </details>
+        </div>
       </section>
       <section id="install" class="split wrap">
         <div>
-          <div class="eyebrow">01 / Installation</div>
+          <div class="eyebrow">02 / Installation</div>
           <h2>Bring Faultline<br />to your browser.</h2>
           <p>Choose your desktop browser to get started.</p>
         </div>
@@ -137,11 +129,22 @@
               >Download for Firefox</a
             >
           </details>
+          <details id="runner-install">
+            <summary>Whole-site runner <small>Node 22+</small></summary>
+            <p>
+              For site scans, install the extension and extract this ZIP. Open the extracted folder in a
+              terminal. Run <code>npm install</code>, then <code>npm run setup</code> and
+              <code>npm start</code>. Paste the pairing code in Site scan.
+            </p>
+            <a class="btn primary" href="faultline-runner.zip" download data-icon="download"
+              >Download runner</a
+            >
+          </details>
         </div>
       </section>
       <section id="guide" class="split wrap">
         <div>
-          <div class="eyebrow">02 / FAQ</div>
+          <div class="eyebrow">03 / FAQ</div>
           <h2>Using Faultline.</h2>
         </div>
         <div>
@@ -180,8 +183,9 @@
           <details>
             <summary>Where does my data go?</summary>
             <p>
-              Reports stay in your browser. A new recording replaces the previous one. Clearing a report or
-              restarting your browser removes it. Review hostnames and paths before sharing exports.
+              Tab checks stay in your browser. Site scans save screenshots and reports on the computer
+              running Faultline. A new recording replaces the previous one. Clearing a report or restarting
+              your browser removes it. Review hostnames and paths before sharing exports.
             </p>
           </details>
         </div>
