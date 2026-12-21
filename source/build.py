@@ -22,7 +22,7 @@ shared = web + ["site.html", "site.js", "har.js", "scan.js", "check.html", "chec
 # Remove leftovers from older builds that served the report viewer publicly.
 for old in (set(shared) - set(web)) | {"range.webp"}:
     (assets / old).unlink(missing_ok=True)
-for name in ["index.html", "site.css", "signal.js"]:
+for name in ["index.html", "site.css", "layers.js", "layers.webp"]:
     copyfile(root / name, site / name)
 for name in web:
     copyfile(ext / name, assets / name)
@@ -38,6 +38,7 @@ with ZipFile(site / "faultline-firefox.zip", "w", compression=ZIP_DEFLATED) as a
         archive.write(firefox / name, name)
 
 (site / "terrain.js").unlink(missing_ok=True)
+(site / "signal.js").unlink(missing_ok=True)
 with ZipFile(site / "faultline-runner.zip", "w", compression=ZIP_DEFLATED) as archive:
     for name in ["scan.js", "har.js"]:
         archive.write(ext / name, "extension/" + name)

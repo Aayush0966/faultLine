@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="extension/main.css" />
     <link rel="stylesheet" href="site.css" />
     <script defer src="extension/ui.js"></script>
-    <script defer src="signal.js"></script>
+    <script defer src="layers.js"></script>
   </head>
   <body>
     <header>
@@ -20,80 +20,89 @@
         <a class="brand" href="./"><img src="extension/mark.svg" alt="" />Faultline</a>
         <a class="navlink" href="#checks">Features</a>
         <a class="navlink" href="#install">Installation</a>
-        <a class="navlink" href="#guide">FAQ</a>
+        <a class="navlink" href="#guide">Docs</a>
         <button id="theme" class="square"></button>
-        <a class="btn" href="#install">Get extension <span data-icon="arrow"></span></a>
+        <a class="btn primary" href="#install">Get extension <span data-icon="arrow"></span></a>
       </nav>
     </header>
     <main>
-      <section class="hero">
-        <div class="eyebrow"><i></i> Site testing for developers</div>
-        <h1>One URL. <em>One report.</em></h1>
-        <p>
-          Find broken pages, slow APIs and mobile layout issues across your site. See what changed after
-          every fix.
-        </p>
-        <div class="actions">
-          <a class="btn primary" href="#install" data-browser="chrome" data-icon="chrome">Get for Chrome</a>
-          <a class="btn" href="#install" data-browser="firefox" data-icon="firefox">Get for Firefox</a>
-        </div>
-        <div class="scope">
-          <canvas aria-hidden="true"></canvas>
-          <div class="ruler wrap">
-            <span>01 / Page signal</span><button id="motion">Pause motion</button>
+      <section class="showcase wrap" aria-label="Browser testing extension">
+        <div class="hero">
+          <div class="intro">
+            <h1>Inspect every<br />layer.</h1>
+            <p>Catch broken links, slow pages and layout bugs before launch.</p>
+            <div class="actions">
+              <a class="btn" href="#install" data-browser="chrome" data-icon="chrome">Chrome</a>
+              <a class="btn" href="#install" data-browser="firefox" data-icon="firefox">Firefox</a>
+            </div>
+          </div>
+          <div class="glass" data-active="0">
+            <div class="shadow"></div>
+            <div class="sheets" aria-hidden="true">
+              <div class="sheet upper"></div>
+              <div class="sheet middle"></div>
+              <div class="sheet lower"></div>
+            </div>
+            <button class="pin" data-index="0">01 Layout</button>
+            <button class="pin" data-index="1">02 Network</button>
+            <button class="pin" data-index="2">03 Performance</button>
           </div>
         </div>
-      </section>
-      <section class="readings">
-        <div class="wrap">
-          <span data-icon="watch">This page</span>
-          <span>First content <b id="paint">—</b></span>
-          <span>Window load <b id="load">—</b></span>
-          <span>Resources <b id="resources">—</b></span>
+        <div class="selector" role="group" aria-label="Inspect a layer">
+          <button data-index="0"><strong>01 Layout</strong><span>Spot rendering issues.</span></button>
+          <button data-index="1"><strong>02 Network</strong><span>Trace failed requests.</span></button>
+          <button data-index="2"><strong>03 Performance</strong><span>Find slow resources.</span></button>
         </div>
       </section>
-      <section class="wrap split" id="checks">
+      <section class="split wrap" id="checks">
         <div>
-          <div class="eyebrow">01 / Toolkit</div>
-          <h2>From first load<br />to <em>final check.</em></h2>
+          <div class="eyebrow">Features</div>
+          <h2>From a single tab<br />to your whole site.</h2>
           <p>
-            Run a quick check in your tab or pair the extension with the local runner for a full-site scan.
+            Check the page you’re on with the extension. Pair it with the local runner to scan linked
+            routes, compare screenshots and run checks in CI.
           </p>
         </div>
         <div>
           <details name="features" open>
-            <summary>Scan the whole site</summary>
+            <summary>Inspect a layout</summary>
             <p>
-              Start with a URL. Follow same-site links and sitemaps, then review nine categories with
-              desktop and mobile screenshots. Open a finding to see the page and request.
+              Find clipped text, broken images and small controls. Select Show on page to highlight an
+              element in the original tab.
             </p>
           </details>
           <details name="features">
-            <summary>Check a single page</summary>
+            <summary>Trace a request</summary>
             <p>
-              Highlight clipped text, missing images and small buttons right on your site. Inspect loading
-              times without starting a recording.
+              Record traffic and filter by response, duration or transfer size. On staging, test how your
+              interface handles slow connections and failed requests.
             </p>
           </details>
           <details name="features">
-            <summary>Test a failure</summary>
+            <summary>Measure performance</summary>
             <p>
-              Try slow 3G, drop requests or return 503 errors for each API path found on page load. Run form
-              and redirect checks on staging.
+              See how long visitors wait for content and which files cost the most time. These readings come
+              from this visit.
             </p>
+            <div class="readings">
+              <span>First content <b id="paint">—</b></span
+              ><span>Window load <b id="load">—</b></span
+              ><span>Resources <b id="resources">—</b></span>
+            </div>
           </details>
           <details name="features">
-            <summary>Compare releases</summary>
+            <summary>Compare site scans</summary>
             <p>
-              Review new, fixed and recurring issues. Compare screenshots with a pixel difference view, and
-              stop a CI build on High issues.
+              Follow sitemap and page links, filter findings by priority and compare the same page across
+              runs. A local report includes screenshots and a map of the routes visited.
             </p>
+            <a href="#runner-install" id="showRunner">Set up the runner ↗</a>
           </details>
         </div>
       </section>
       <section id="install" class="split wrap">
         <div>
-          <div class="eyebrow">02 / Installation</div>
+          <div class="eyebrow">Installation</div>
           <h2>Bring Faultline<br />to your browser.</h2>
           <p>Choose your desktop browser to get started.</p>
         </div>
@@ -130,7 +139,7 @@
             >
           </details>
           <details id="runner-install">
-            <summary>Whole-site runner <small>Node 22+</small></summary>
+            <summary>Site runner <small>Node 22+</small></summary>
             <p>
               For site scans, install the extension and extract this ZIP. Open the extracted folder in a
               terminal. Run <code>npm install</code>, then <code>npm run setup</code> and
@@ -144,7 +153,7 @@
       </section>
       <section id="guide" class="split wrap">
         <div>
-          <div class="eyebrow">03 / FAQ</div>
+          <div class="eyebrow">Docs</div>
           <h2>Using Faultline.</h2>
         </div>
         <div>
