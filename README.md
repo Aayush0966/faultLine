@@ -1,5 +1,7 @@
 # Faultline
 
+**Live:** https://faultline.lowkeybuilds.dev
+
 [![CI](https://github.com/Aayush0966/faultLine/actions/workflows/ci.yml/badge.svg)](https://github.com/Aayush0966/faultLine/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-MIT-17674d)](LICENSE)
 
