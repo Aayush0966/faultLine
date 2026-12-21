@@ -19,7 +19,7 @@
       if (typeof method === "string" && method.toUpperCase() === "GET") {
         const url = new URL(input instanceof Request ? input.url : String(input), document.baseURI)
         if (url.origin === session.origin && url.pathname.startsWith(session.path)) {
-          if ((options?.signal ?? input?.signal)?.aborted) return original.apply(page, arguments)
+          if ((options?.signal ?? input?.signal)?.aborted) return Reflect.apply(original, page, arguments)
           const status = session.status
           const body = JSON.stringify({ error: "Faultline test", status })
           const responseInit = cloneInto(
@@ -34,7 +34,7 @@
         }
       }
     }
-    return original.apply(page, arguments)
+    return Reflect.apply(original, page, arguments)
   }
 
   function receive(message) {
