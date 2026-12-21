@@ -371,7 +371,7 @@ li {
 ol {
   padding-left: 22px;
 }
-#showRunner {
+#checks details a {
   display: inline-block;
   margin-top: 12px;
   color: var(--accent);

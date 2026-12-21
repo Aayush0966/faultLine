@@ -46,6 +46,21 @@
         </div>
       </section>
       <p role="alert" id="error"></p>
+      <details class="recovery">
+        <summary>Recovery checklist</summary>
+        <label
+          ><input type="checkbox" /> Test GET latency, a 429 or 503, a timeout or a dropped connection on
+          staging.</label
+        >
+        <label
+          ><input type="checkbox" /> Check that the loading state ends, input is preserved and retry is
+          available.</label
+        >
+        <label
+          ><input type="checkbox" /> Stop the fault, retry once and confirm one successful request without
+          duplicates.</label
+        >
+      </details>
       <section id="empty" class="drop">
         <span data-icon="file"></span>
         <h2 id="emptyTitle">Ready to record</h2>

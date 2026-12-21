@@ -59,8 +59,8 @@
           <div class="eyebrow">Features</div>
           <h2>From a single tab<br />to your whole site.</h2>
           <p>
-            Check the page you’re on with the extension. Pair it with the local runner to scan linked
-            routes, compare screenshots and run checks in CI.
+            Open Faultline on a site you manage. Check one page or follow links and sitemap routes
+            in background tabs. Compare findings after your next fix, all inside your browser.
           </p>
         </div>
         <div>
@@ -94,9 +94,9 @@
             <summary>Compare site scans</summary>
             <p>
               Follow sitemap and page links, filter findings by priority and compare the same page across
-              runs. A local report includes screenshots and a map of the routes visited.
+              runs. Inspect the evidence and fix hints, then export a JSON or HAR file.
             </p>
-            <a href="#runner-install" id="showRunner">Set up the runner ↗</a>
+            <a href="#install">Install the extension ↗</a>
           </details>
         </div>
       </section>
@@ -138,17 +138,6 @@
               >Download for Firefox</a
             >
           </details>
-          <details id="runner-install">
-            <summary>Site runner <small>Node 22+</small></summary>
-            <p>
-              For site scans, install the extension and extract this ZIP. Open the extracted folder in a
-              terminal. Run <code>npm install</code>, then <code>npm run setup</code> and
-              <code>npm start</code>. Paste the pairing code in Site scan.
-            </p>
-            <a class="btn primary" href="faultline-runner.zip" download data-icon="download"
-              >Download runner</a
-            >
-          </details>
         </div>
       </section>
       <section id="guide" class="split wrap">
@@ -164,6 +153,13 @@
               <strong>Show on page</strong> to highlight a finding. Resize the original tab and check again
               to test another width.
             </p>
+          </details>
+          <details>
+            <summary>How do I scan the whole site?</summary>
+            <p>Open the extension on the site, choose <strong>Whole-site scan</strong>, set a page limit
+              and allow access to that host. Leave the scan tab open in the background. Visits use
+              your current login. Discovery stays on the same origin and skips query variants.
+              Reopen the scan to resume if you close the browser.</p>
           </details>
           <details>
             <summary>Where do I review requests?</summary>
@@ -193,8 +189,8 @@
             <summary>Where does my data go?</summary>
             <p>
               Tab checks stay in your browser. A new recording replaces the last one. Restarting the browser
-              clears the recording. Site scans stay in the runner’s <code>.faultline</code> folder until
-              you delete them. Review screenshots and paths before sharing exports.
+              clears the recording. Site reports stay in extension storage until you clear them.
+              Review hostnames and paths before sharing exports.
             </p>
           </details>
         </div>

@@ -61,7 +61,7 @@ def run():
             print("Firefox", driver.capabilities["browserVersion"], flush=True)
             assert driver.install_addon(str(PACKAGE), temporary=True) == ADDON
             driver.uninstall_addon(ADDON)
-            # Add the test runner and a host grant in a second, temporary copy.
+            # Add the test harness and a host grant in a second, temporary copy.
             package = Path(folder) / "test.xpi"
             with ZipFile(PACKAGE) as source, ZipFile(package, "w") as dest:
                 meta = json.loads(source.read("manifest.json"))
@@ -70,14 +70,14 @@ def run():
                 meta["permissions"].append("http://127.0.0.1/*")
                 meta["background"]["scripts"].append("launch.js")
                 origin = f"http://{HOST}:{site.server_port}/"
-                launch = 'browser.tabs.create({url:browser.runtime.getURL("runner.html") + "#' + origin + '"})'
+                launch = 'browser.tabs.create({url:browser.runtime.getURL("harness.html") + "#' + origin + '"})'
                 dest.writestr("launch.js", launch)
                 for name in source.namelist():
                     if name != "manifest.json":
                         dest.writestr(name, source.read(name))
                 dest.writestr("manifest.json", json.dumps(meta))
-                dest.writestr("runner.html", '<body><script src="runner.js"></script></body>')
-                dest.write("tests/firefox-check.js", "runner.js")
+                dest.writestr("harness.html", '<body><script src="harness.js"></script></body>')
+                dest.write("tests/firefox-check.js", "harness.js")
             driver.install_addon(str(package), temporary=True)
             assert finished.wait(60), "No result received from Firefox"
             print("Firefox test", site.result)
