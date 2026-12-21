@@ -80,3 +80,14 @@ test("failures, threshold boundaries and deliberate tests are distinct", () => {
     assert.ok(F.advice(row))
   }
 })
+test("network percentiles use timed requests and skip intentional faults", () => {
+  assert.equal(F.latency([{ ms: null }, { ms: 3000, test: "Timeout" }]), null)
+  const rows = Array.from({ length: 20 }, (_, i) => ({ ms: 20 - i }))
+  assert.deepEqual(F.latency([...rows, { ms: 500, test: "Latency" }]), {
+    count: 20,
+    median: 11,
+    p95: 19,
+    worst: 20,
+  })
+  assert.equal(F.latency([{ ms: 0 }, { ms: null }]).median, 0)
+})

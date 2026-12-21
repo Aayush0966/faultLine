@@ -78,6 +78,20 @@ const Faultline = (() => {
     return "No error or budget overrun detected. Verify the response content and rendered state in your app."
   }
 
+  function latency(rows) {
+    const times = rows
+      .filter((r) => !r.test && Number.isFinite(r.ms) && r.ms >= 0)
+      .map((r) => r.ms)
+      .sort((a, b) => a - b)
+    if (!times.length) return null
+    const mid = Math.floor(times.length / 2)
+    return {
+      count: times.length,
+      median: times.length % 2 ? times[mid] : Math.round((times[mid - 1] + times[mid]) / 2),
+      p95: times[Math.ceil(times.length * 0.95) - 1],
+      worst: times.at(-1),
+    }
+  }
   // Rebuild records from an allowlist. Never keep HAR headers, bodies or raw URLs.
   function parseReport(data) {
     const har = Array.isArray(data?.log?.entries)
@@ -134,6 +148,7 @@ const Faultline = (() => {
     describe,
     issue,
     advice,
+    latency,
     parseReport,
   }
 })()

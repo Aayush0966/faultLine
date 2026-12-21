@@ -80,6 +80,28 @@ async function run() {
     await wait(async () => (await report()).rows.some((r) => r.test), mode + " reporting")
     await stop()
   }
+  el("#scan").click()
+  await wait(
+    async () => (await browser.storage.session.get("check")).check || el("#error").textContent,
+    "page scan",
+  )
+  const { check: scan } = await browser.storage.session.get("check")
+  check(scan, el("#error").textContent)
+  check(
+    scan.findings.some((f) => f.key === "overflow"),
+    "Firefox overflow finding",
+  )
+  check(
+    scan.findings.some((f) => f.key === "clip"),
+    "Firefox clipping finding",
+  )
+  check(!JSON.stringify(scan).includes("private"), "raw text in check")
+  const results = document.createElement("iframe")
+  results.src = "check.html"
+  document.body.append(results)
+  await wait(() => results.contentDocument?.querySelector(".finding button"), "Firefox check view")
+  results.contentDocument.querySelector(".finding button").click()
+  await wait(async () => (await browser.tabs.get(target.id)).active, "Firefox highlight")
   await start("watch")
   await browser.tabs.remove(target.id)
   await wait(async () => !(await report()).active, "tab close")

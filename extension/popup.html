@@ -6,6 +6,7 @@
     <link rel="stylesheet" href="main.css" />
     <script defer src="core.js"></script>
     <script defer src="ui.js"></script>
+    <script defer src="scan.js"></script>
     <script defer src="popup.js"></script>
   </head>
   <body class="popup">
@@ -59,7 +60,10 @@
         <button id="stop" class="danger wide" data-icon="stop">Stop session</button>
       </section>
       <p role="alert" id="error"></p>
-      <button class="wide" id="open" data-icon="grid">Open dashboard</button>
+      <div class="popupTools">
+        <button id="scan" data-icon="scan" disabled>Check page</button>
+        <button id="open" data-icon="grid">Dashboard</button>
+      </div>
     </main>
   </body>
 </html>
