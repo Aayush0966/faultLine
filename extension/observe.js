@@ -89,11 +89,12 @@ const SiteBrowser = (() => {
     const pending = new Map(),
       off = []
     const filter = { urls: [Faultline.hostPattern(origin)], tabId: id }
-    function on(event, fn, extras = []) {
+    function on(event, fn, extras) {
       const listener = (e) => {
         if (e.tabId === id && e.frameId === 0 && clean(e.url)) fn(e)
       }
-      event.addListener(listener, filter, extras)
+      if (extras) event.addListener(listener, filter, extras)
+      else event.addListener(listener, filter)
       off.push(() => event.removeListener(listener))
     }
     const net = api.webRequest
@@ -201,6 +202,9 @@ const SiteBrowser = (() => {
       missing,
       labels,
       lang: !!document.documentElement.lang,
+      zoomBlocked: /user-scalable\s*=\s*(no|0)\b|maximum-scale\s*=\s*1(?:\.0*)?(?:\s*[,;]|\s*$)/i.test(
+        document.querySelector('meta[name="viewport"]')?.content || "",
+      ),
       viewport: /width\s*=\s*device-width/i.test(
         document.querySelector('meta[name="viewport"]')?.content || "",
       ),
@@ -223,12 +227,15 @@ const SiteBrowser = (() => {
     const key = "faultline-" + crypto.randomUUID().replaceAll("-", "")
     const { id } = await api.tabs.create({ url: "about:blank", active: false })
     tabs.add(id)
-    let unwatch, cleanup
+    let unwatch,
+      cleanup,
+      stage = "Request monitoring unavailable"
     const abort = () => close(id)
     signal.addEventListener("abort", abort, { once: true })
     try {
       signal.throwIfAborted()
       unwatch = watch(id, origin, page)
+      stage = "Tab navigation interrupted"
       const loaded = new Promise((resolve, reject) => {
         let started = false
         function changed(tabId, change) {
@@ -249,6 +256,7 @@ const SiteBrowser = (() => {
       await Promise.all([loaded, api.tabs.update(id, { url: job.url + "#" + key })])
       await new Promise((done) => setTimeout(done, 450))
       signal.throwIfAborted()
+      stage = "Document access unavailable"
       const run = async (func, args = [origin], world = "ISOLATED") =>
         (await api.scripting.executeScript({ target: { tabId: id }, world, func, args }))[0]?.result
       const [d, layout, logs] = await Promise.all([
@@ -268,9 +276,9 @@ const SiteBrowser = (() => {
         findings: layout.findings,
       }
       if (layout.limited || layout.total > layout.findings.length || !page.status) page.partial = true
-      page.targets = page.links = [
-        ...new Set(links.map((v) => SiteScan.route(v, job.url)).filter(Boolean)),
-      ].slice(0, 500)
+      const targets = [...new Set(links.map((v) => SiteScan.route(v, job.url)).filter(Boolean))]
+      if (targets.length > 500 || links.length >= 3000) page.partial = true
+      page.targets = page.links = targets.slice(0, 500)
       for (const resource of resources) {
         const r = page.requests.find((row) => row.url === resource.url && !row.bytes)
         if (r) r.bytes = resource.bytes
@@ -278,7 +286,7 @@ const SiteBrowser = (() => {
     } catch {
       signal.throwIfAborted()
       page.partial = true
-      if (!page.error && !(page.status >= 400)) page.inaccessible = true
+      if (!page.error && !(page.status >= 400)) page.inaccessible = stage
     } finally {
       cleanup?.()
       unwatch?.()

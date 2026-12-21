@@ -260,6 +260,15 @@ const SiteScan = (() => {
           d.labels + " controls without a label",
           "Associate visible labels with inputs using for and id.",
         )
+      if (d.zoomBlocked)
+        add(
+          "Accessibility",
+          "Medium",
+          "zoom",
+          "Mobile zoom restricted",
+          "Viewport settings limit pinch zoom.",
+          "Remove user-scalable=no and restrictive maximum-scale values.",
+        )
       if (!d.viewport)
         add(
           "Layout",
@@ -320,7 +329,10 @@ const SiteScan = (() => {
     return [...issues.values()]
   }
   function summarize(state, previous) {
-    const pages = state.pages.filter((p) => !p.skipped)
+    const linked = new Set(state.pages.flatMap((p) => p.targets || []))
+    const pages = state.pages
+      .filter((p) => !p.skipped || linked.has(p.url))
+      .map((p) => (p.skipped ? { ...p, skipped: false } : p))
     const known = new Map(pages.map((p) => [p.url, p]))
     const current = pages.flatMap(analyze)
     for (const p of pages) {
