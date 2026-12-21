@@ -1,16 +1,10 @@
-const site=location.hash.slice(1)
-function trace(label) {
-  browser.tabs.create({url:site+"trace?"+encodeURIComponent(label),active:false})
-}
+const site = location.hash.slice(1)
 function finish(result) {
-  location.replace(site+"checks?"+encodeURIComponent(result))
+  location.replace(site + "checks?" + encodeURIComponent(result))
 }
 async function run() {
-  trace("started")
-  const origin = location.hash.slice(1)
-  const target = await browser.tabs.create({ url: origin })
+  const target = await browser.tabs.create({ url: site })
   const wait = async (fn, label) => {
-    trace(label)
     const deadline = Date.now() + 8000
     while (Date.now() < deadline) {
       if (await fn()) return
@@ -30,7 +24,6 @@ async function run() {
     if (!ok) throw Error(msg)
   }
   async function start(mode) {
-    document.title = "Starting " + mode
     el('[data-mode="' + mode + '"]').click()
     el("#path").value = "/api/"
     el("#start").click()
@@ -43,9 +36,9 @@ async function run() {
     await request("/api/result", "GET", 200)
   }
   async function request(path, method, expected) {
-    trace(method+path)
-    const [value] = await Promise.race([browser.tabs.executeScript(target.id, {
-      code: `(async()=>{
+    const [value] = await Promise.race([
+      browser.tabs.executeScript(target.id, {
+        code: `(async()=>{
         const button = document.getElementById('go')
         button.dataset.path = ${JSON.stringify(path)}
         button.dataset.method = ${JSON.stringify(method)}
@@ -54,7 +47,9 @@ async function run() {
         while (!button.dataset.result) await new Promise(done=>setTimeout(done,30))
         return button.dataset.result
       })()`,
-    }), new Promise((_,reject)=>setTimeout(()=>reject(Error("No result for "+path)),7000))])
+      }),
+      new Promise((_, reject) => setTimeout(() => reject(Error("No result for " + path)), 7000)),
+    ])
     const result = Number(value) || value
     check(
       expected === 0 ? String(result).includes("NetworkError") : result === expected,
@@ -64,7 +59,7 @@ async function run() {
   await start("watch")
   await browser.tabs.reload(target.id)
   // tabs.reload may return while the previous document still reports "complete".
-  await wait(async () => (await report()).rows.some(r=>r.type==="main_frame"), "reload")
+  await wait(async () => (await report()).rows.some((r) => r.type === "main_frame"), "reload")
   await request("/missing?private=secret", "GET", 404)
   await wait(async () => (await report()).rows.some((r) => r.status === 404), "monitoring")
   check(!JSON.stringify(await report()).includes("secret"), "query in report")
@@ -88,6 +83,8 @@ async function run() {
   await start("watch")
   await browser.tabs.remove(target.id)
   await wait(async () => !(await report()).active, "tab close")
-  document.title = "Passed"
 }
-run().then(()=>finish("Passed"),e=>finish("Failed: "+e.message+" "+e.stack))
+run().then(
+  () => finish("Passed"),
+  (e) => finish("Failed: " + e.message + " " + e.stack),
+)
