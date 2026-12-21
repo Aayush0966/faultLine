@@ -44,7 +44,7 @@ async function run() {
   }
   async function request(path, method, expected) {
     trace(method+path)
-    const [value] = await browser.tabs.executeScript(target.id, {
+    const [value] = await Promise.race([browser.tabs.executeScript(target.id, {
       code: `(async()=>{
         const button = document.getElementById('go')
         button.dataset.path = ${JSON.stringify(path)}
@@ -54,7 +54,7 @@ async function run() {
         while (!button.dataset.result) await new Promise(done=>setTimeout(done,30))
         return button.dataset.result
       })()`,
-    })
+    }), new Promise((_,reject)=>setTimeout(()=>reject(Error("No result for "+path)),7000))])
     const result = Number(value) || value
     check(
       expected === 0 ? String(result).includes("NetworkError") : result === expected,
@@ -63,7 +63,8 @@ async function run() {
   }
   await start("watch")
   await browser.tabs.reload(target.id)
-  await wait(async () => (await browser.tabs.get(target.id)).status === "complete", "reload")
+  // tabs.reload may return while the previous document still reports "complete".
+  await wait(async () => (await report()).rows.some(r=>r.type==="main_frame"), "reload")
   await request("/missing?private=secret", "GET", 404)
   await wait(async () => (await report()).rows.some((r) => r.status === 404), "monitoring")
   check(!JSON.stringify(await report()).includes("secret"), "query in report")

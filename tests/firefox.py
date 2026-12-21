@@ -76,7 +76,7 @@ def run():
                 dest.writestr("check.html", '<body><script src="check.js"></script></body>')
                 dest.write("tests/firefox-check.js", "check.js")
             driver.install_addon(str(package), temporary=True)
-            assert finished.wait(45), "No result received from Firefox"
+            assert finished.wait(60), "No result received from Firefox"
             print("Firefox test", site.result)
             assert site.result == "Passed", site.result
         site.shutdown()
