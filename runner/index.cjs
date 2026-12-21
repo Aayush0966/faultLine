@@ -13,6 +13,15 @@ const random = () => randomBytes(24).toString("hex")
 function html(data) {
   return fs
     .readFileSync(path.join(__dirname, "report.html"), "utf8")
+    .replace("CSS_SLOT", () =>
+      fs
+        .readFileSync(path.join(__dirname, "report.css"), "utf8")
+        .replace("FONT_SLOT", () =>
+          fs.readFileSync(path.join(__dirname, "../extension/inter.woff")).toString("base64"),
+        ),
+    )
+    .replace("LOGO_SLOT", () => fs.readFileSync(path.join(__dirname, "../extension/mark.svg"), "utf8"))
+    .replace("JS_SLOT", () => fs.readFileSync(path.join(__dirname, "report.js"), "utf8"))
     .replace("HAR_SLOT", () => har.toString())
     .replace("DATA_SLOT", () => JSON.stringify(data).replaceAll("<", "\\u003c"))
 }
@@ -85,7 +94,7 @@ function serve(onReady) {
     res.setHeader("Referrer-Policy", "no-referrer")
     res.setHeader(
       "Content-Security-Policy",
-      "default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+      "default-src 'none'; img-src data:; font-src data:; connect-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
     )
     const fail = (code, message) => {
       res.writeHead(code)
@@ -100,8 +109,8 @@ function serve(onReady) {
     }
     if (req.url !== "/run") return fail(404, "Unknown path")
     const origin = req.headers.origin
-    if (origin && !/^(chrome|moz)-extension:\/\/[a-z0-9-]+$/.test(origin))
-      return fail(403, "Extension only")
+    if (origin && origin !== base && !/^(chrome|moz)-extension:\/\/[a-z0-9-]+$/.test(origin))
+      return fail(403, "Unexpected origin")
     if (origin) res.setHeader("Access-Control-Allow-Origin", origin)
     if (req.method === "OPTIONS") {
       res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type")

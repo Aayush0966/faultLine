@@ -98,7 +98,14 @@ async function main() {
     })
     await page.goto(origin)
     assert.equal(await overlayVisible(page), false, "Idle browser controls leaked onto the landing page")
-    for (const name of ["dashboard.html", "check.html", "dashboard.js", "check.js"]) {
+    for (const name of [
+      "dashboard.html",
+      "check.html",
+      "dashboard.js",
+      "check.js",
+      "site.html",
+      "site.js",
+    ]) {
       assert.equal(fs.existsSync(path.join("public", "extension", name)), false)
     }
     assert.equal(await page.locator('a[href*="dashboard"], a[href*="check.html"]').count(), 0)

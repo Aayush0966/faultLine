@@ -1,154 +1,136 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="no-referrer">
-<title>Faultline · Site report</title>
-<style>
-*{box-sizing:border-box}body{margin:0;font:14px/1.5 system-ui,sans-serif;background:#f7f6f1;color:#232620}
-aside{background:#191d18;color:#f8f8ef;position:fixed;inset:0 auto 0 0;width:253px;padding:28px 17px;overflow:auto}
-aside h2{margin:0 12px 54px;letter-spacing:-.04em}aside small{display:block;color:#bdc3b5;margin:20px 12px 9px}
-small{letter-spacing:.1em;text-transform:uppercase;font:11px monospace}
-button,a,select{font:inherit;cursor:pointer;color:inherit;border:1px solid #d9dacf;padding:10px 15px;border-radius:7px;background:#fff;text-decoration:none}
-button:hover,a:hover,select:hover{border-color:#777}
-aside button{border:0;width:100%;color:#dbded5;background:transparent;display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left;padding:11px}
-aside button:hover,aside button.selected{background:#383e32;color:white}aside b{font:13px monospace;color:#dded90}
-main{margin-left:253px;padding:4vw;max-width:1500px}
-h1{font:clamp(28px,4vw,54px) Georgia,serif;letter-spacing:-.045em;overflow-wrap:anywhere;margin:18px 0 5px}
-p{color:#63675b}aside p{font-size:12px;color:#b0b4a8;margin:22px 12px}
-section{margin:25px 0;background:white;border-radius:12px;border:1px solid #dadbd1;overflow:hidden}
-nav,header,.summary,.action{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-header{justify-content:space-between}
-nav{padding:16px;border-bottom:1px solid #ddd}
-nav button{border:0}nav button.selected,.solid{background:#232820;color:white}
-.summary{margin:30px 0;gap:0}.summary div{padding:5px 3vw 5px 0;min-width:115px}
-.summary b {font-size:32px;display:block;font-weight:550;letter-spacing:-.04em}
-.row{display:grid;grid-template-columns:86px minmax(0,1fr) 125px 14px;gap:10px;text-align:left;align-items:center;width:100%;border-radius:0;border:0;border-bottom:1px solid #e8e8e2;padding:16px 20px;overflow-wrap:anywhere}
-.row:hover{background:#f6f7ee}.row span:first-child{font:12px monospace;color:#525b4a}.row span.High{color:#784400;font-weight:bold}.row span.Medium{color:#63550f}
-.row strong{font-weight:580}.row strong span{display:block;font-size:12px;color:#686a60;font-weight:400;margin-top:4px}
-#message{margin:18px}dialog{margin:0 0 0 auto;border:0;width:min(720px,100%);max-width:100%;max-height:100%;height:100%;padding:30px;overflow-wrap:anywhere;background:#fafaf6;color:inherit}
-dialog::backdrop{background:#13171070}dialog[open]{animation:slide .24s ease-out}
-img,canvas{display:block;width:100%;height:auto;margin:14px auto;border:1px solid #deded7}
-.mobile{max-width:360px}.off,[hidden]{display:none!important}
-@keyframes slide{from{transform:translateX(70px);opacity:.3}}
-@media(max-width:840px){aside{position:static;width:auto;padding:12px}aside h2{margin:0 10px}aside p{margin:8px 12px}#scores{display:flex;overflow:auto}aside button{flex:none;width:auto}main{margin:0}.row{padding:12px;grid-template-columns:68px minmax(0,1fr) 14px}.row>span:nth-child(3){grid-row:2;grid-column:2}.row>span:last-child{grid-column:3;grid-row:1}.summary div{min-width:85px}dialog{padding:16px}nav>*{padding:7px}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}}
-</style></head>
-<body>
-<aside><h2>◩ Faultline</h2><small>Category scores</small><div id="scores"></div><p>Score is the percentage of checked pages without a finding in that category. A dash means no coverage.</p></aside>
-<main>
-<header><small id="date"></small><div class="action"><button id="copy">Copy report link</button><button id="har">Export HAR</button></div></header>
-<h1 id="site"></h1><p id="scope"></p><p id="base"></p><p id="notice" role="status"></p>
-<div class="summary" id="stats"></div>
-<section><nav id="tabs"></nav><nav id="filters"><select aria-label="Priority" id="priority"><option>All priorities</option><option>High</option><option>Medium</option><option>Low</option></select><select aria-label="Comparison" id="state"><option>All current</option><option>New</option><option>Fixed</option><option>Still broken</option><option>Unverified</option></select></nav>
-<div id="list"></div><p id="message"></p><button hidden id="more">Show more</button></section>
-<p>Reports include page images, hosts and paths. Review before sharing. Visual changes need human review.</p>
-</main>
-<dialog id="detail"><form method="dialog"><button>Close</button></form><div id="content"></div></dialog>
-<script id="data" type="application/json">DATA_SLOT</script>
-<script>HAR_SLOT</script>
-<script>
-const report=JSON.parse(document.getElementById("data").textContent)
-const $=id=>document.getElementById(id)
-function el(tag, text, cls=""){ const item=document.createElement(tag); item.textContent=text;item.className=cls;return item }
-function button(text,fn){const b=el("button",text);b.onclick=fn;return b}
-const {pages,issues,before,tests,baseline,options}=report
-const fmt=ms=>new Date(ms).toLocaleString()
-$("site").textContent=new URL(options.start).host
-$("date").textContent="Site report / "+fmt(report.started)
-$("scope").textContent=pages.length+" pages · "+options.profile+" · "+(report.elapsed/1000).toFixed(1)+" s · "+(report.complete?"Discovery finished":"Partial run · limit, load or sitemap interrupted")+" · "+report.endpoints.length+" API paths"
-$("base").textContent=baseline?"Baseline from "+fmt(baseline)+" · "+report.fixed.length+" fixed · "+report.unverified.length+" unverified":"First run for this URL and profile"
-$("state").hidden=!baseline
-for (const [label,value] of [["High",report.high],["Medium",issues.filter(i=>i.priority==="Medium").length],["Low",issues.filter(i=>i.priority==="Low").length],["New",baseline?issues.filter(i=>i.state==="New").length:"—"],["Fixed",baseline?report.fixed.length:"—"]]){
- const box=el("div",label);box.append(el("b",value));$("stats").append(box)
-}
-$("copy").hidden=location.protocol==="file:"
-$("copy").onclick=async()=>{
- try{await navigator.clipboard.writeText(location.href);$("notice").textContent="Copied. Local links work on this computer while the runner is running."}
- catch{$("notice").textContent="Copy the address from your browser."}
-}
-$("har").onclick=()=>{
- const a=el("a","");a.download="faultline.har";a.href=URL.createObjectURL(new Blob([JSON.stringify(har(pages.flatMap(p=>p.requests)))],{type:"application/json"}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
-}
-let category="All checks",tab="Issues",limit=100
-function render(){
- $("scores").replaceChildren()
- for(const score of [{category:"All checks",count:issues.length},...report.scores]){
-  const b=button(score.category,()=>{category=score.category;tab="Issues";limit=100;render()})
-  b.append(el("b",score.category==="All checks"?score.count:score.score==null?"—":score.score+"%"))
-  b.classList.toggle("selected",category===score.category&&tab==="Issues")
-  $("scores").append(b)
- }
- $("tabs").replaceChildren()
- for(const name of ["Issues","Pages","Visual changes","Dev tests"]){
-   const b=button(name,()=>{tab=name;limit=100;render()});b.classList.toggle("selected",tab===name);$("tabs").append(b)
- }
- $("filters").hidden=tab!=="Issues"
- $("list").replaceChildren()
- const rows=[]
- function add(label,title,desc,state,open){
-   rows.push(()=>{const b=button("",open);b.className="row";const text=el("strong",title);text.append(el("span",desc));b.append(el("span",label,label),text,el("span",state),el("span","›"));$("list").append(b)})
- }
- if(tab==="Issues"){
-   const order=["High","Medium","Low"]
-   for(const issue of [...issues,...report.fixed,...report.unverified].sort((a,b)=>order.indexOf(a.priority)-order.indexOf(b.priority))){
-     if(category!=="All checks"&&issue.category!==category)continue
-     if($("priority").selectedIndex&&issue.priority!==$("priority").value)continue
-     if($("state").selectedIndex?issue.state!==$("state").value:["Fixed","Unverified"].includes(issue.state))continue
-     add(issue.priority,issue.title,issue.category+" · "+new URL(issue.page).pathname,issue.state,()=>inspect(issue.page,issue))
-   }
- }else if(tab==="Dev tests"){
-   for(const test of tests)add(test.review?"Review":"Test",test.test,test.target||test.url,test.outcome,()=>inspect(test.url,null,test))
- }else for(const p of pages){
-   if(tab==="Visual changes"&&!before[p.url])continue
-   add(p.status||"Error",p.url,p.requests.length+" requests · "+(p.dom?.load??"—")+" ms",tab==="Visual changes"?"Compare":issues.filter(i=>i.page===p.url).length+" issues",()=>inspect(p.url))
- }
- rows.slice(0,limit).forEach(fn=>fn())
- $("more").hidden=rows.length<=limit
- $("message").textContent=rows.length?rows.length+" results":tab==="Visual changes"?"Run twice to compare shared routes.":tab==="Dev tests"?"Enable test options for a staging run.":"No matching issues."
-}
-$("more").onclick=()=>{limit+=100;render()}
-$("priority").onchange=$("state").onchange=()=>{limit=100;render()}
-function inspect(url,issue,test){
- const out=$("content"),page=pages.find(p=>p.url===url)
- out.replaceChildren(el("h2",issue?.title||test?.test||"Page details"))
- const link=el("a",url);link.href=url;link.target="_blank";link.rel="noopener noreferrer";link.style.cssText="display:block;white-space:normal";out.append(link)
- if(issue)out.append(el("p",issue.category+" · "+issue.priority+" · "+issue.state),el("p",issue.detail))
- if(test)out.append(el("p",test.outcome+" "+test.target))
- const request=issue?.request||url
- const r=page?.requests.find(item=>item.url===request)
- out.append(el("h3","Request"),el("p",r?[r.method,r.url,r.status||"No response",(r.ms??"—")+" ms"].join(" · "):request))
- const area=el("div",""),controls=el("div","","action")
- function view(device){
-  area.replaceChildren()
-  const current=page?.[device],old=before[url]?.[device]
-  function image(data,title){
-   const img=el("img","",device);img.alt=title;img.src=data;area.append(el("h3",title),img);return img
-  }
-  if(!current&&!old)area.append(el("p","Screenshot unavailable."))
-  const right=current&&image(current,"Current")
-  const left=old&&image(old,"Baseline")
-  if(left&&right){
-    const target=el("canvas","",device),caption=el("h3","Comparing pixels…")
-    area.prepend(caption,target)
-    Promise.all([left.decode(),right.decode()]).then(()=>{
-      const w=target.width=right.naturalWidth,h=target.height=right.naturalHeight,ctx=target.getContext("2d")
-      ctx.drawImage(left,0,0,w,h);const a=ctx.getImageData(0,0,w,h).data
-      ctx.drawImage(right,0,0,w,h);const diff=ctx.getImageData(0,0,w,h),b=diff.data
-      let count=0
-      for(let i=0;i<a.length;i+=4){
-        const changed=Math.max(...[0,1,2].map(k=>Math.abs(a[i+k]-b[i+k])))>36
-        if(changed){count++;b[i]=234;b[i+1]=176;b[i+2]=18}else b[i+3]=65
-      }
-      ctx.putImageData(diff,0,0);caption.textContent=(100*count/(w*h)).toFixed(2)+"% pixels changed"
-    }).catch(()=>{caption.textContent="Could not decode images"})
-  }
- }
- controls.append(button("Desktop",()=>view("desktop")),button("Mobile",()=>view("mobile")))
- out.append(controls,area)
- view(issue?.device||"desktop");$("detail").showModal();$("detail").scrollTop=0
-}
-render()
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Faultline · Site report</title>
+    <style>
+      CSS_SLOT
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap top">
+        <div class="brand">LOGO_SLOT Faultline</div>
+        <nav aria-label="Report views">
+          <button data-view="issues" aria-pressed="true">Issues</button>
+          <button data-view="pages">Pages</button>
+          <button data-view="compare">Compare</button>
+          <button data-view="tests">Tests</button>
+        </nav>
+        <button id="again" class="solid" hidden>Run scan ↗</button>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="overview">
+        <div>
+          <h1 id="site"></h1>
+          <div id="scope"></div>
+        </div>
+        <div class="actions">
+          <button id="copy" hidden>Copy report link</button>
+          <button id="har">Export HAR ↓</button>
+          <button id="download">Save report ↓</button>
+        </div>
+      </section>
+      <p id="notice" role="status"></p>
+      <details id="coverage">
+        <summary>Category scores <span id="base"></span></summary>
+        <div id="scores"></div>
+        <p>
+          Each score is the percentage of checked pages without findings in that category. A dash means no
+          coverage.
+        </p>
+      </details>
+      <section id="issues" class="split view">
+        <div class="inbox">
+          <h2>Issues <span id="count"></span></h2>
+          <div class="actions" id="priority">
+            <button aria-pressed="true">All</button><button>High</button><button>Medium</button
+            ><button>Low</button>
+          </div>
+          <div class="actions" id="filters">
+            <select id="category" aria-label="Category">
+              <option value="">All categories</option>
+            </select>
+            <select aria-label="Comparison" id="state">
+              <option>All current</option>
+              <option>New</option>
+              <option>Fixed</option>
+              <option>Still broken</option>
+              <option>Unverified</option>
+            </select>
+          </div>
+          <div id="list"></div>
+          <button hidden id="more">Show more</button>
+        </div>
+        <article id="detail" tabindex="-1"></article>
+      </section>
+      <section id="pages" class="view split" hidden>
+        <div class="map">
+          <div class="actions">
+            <h2>Site map</h2>
+            <button id="out" aria-label="Zoom out">−</button><button id="zoom">100%</button
+            ><button id="in" aria-label="Zoom in">+</button>
+          </div>
+          <div class="viewport" tabindex="0" aria-label="Scroll through discovered links">
+            <ul id="tree"></ul>
+          </div>
+        </div>
+        <article id="route"></article>
+      </section>
+      <section id="compare" class="view" hidden>
+        <div class="actions">
+          <h2>Compare</h2>
+          <select id="address" aria-label="Page to compare"></select>
+          <select id="device" aria-label="Viewport">
+            <option value="desktop">Desktop</option>
+            <option value="mobile">Mobile</option>
+          </select>
+          <button id="diff" aria-pressed="false">Pixel diff</button>
+        </div>
+        <p id="result"></p>
+        <div id="comparison"></div>
+      </section>
+      <section id="tests" class="view" hidden>
+        <h2>Staging tests</h2>
+        <div id="outcomes"></div>
+      </section>
+      <footer>
+        <span id="date"></span
+        ><span>Reports include screenshots, hosts and paths. Review before sharing.</span>
+      </footer>
+    </main>
+    <dialog id="run">
+      <form id="repeat">
+        <h2>Run another scan</h2>
+        <p>
+          Scan this start URL using the same page limit and network profile. Staging tests are off. Paste
+          the pairing code from your local runner.
+        </p>
+        <input
+          id="token"
+          aria-label="Pairing code"
+          type="password"
+          autocomplete="off"
+          placeholder="Pairing code"
+          required
+        />
+        <p id="progress" role="status"></p>
+        <div class="actions">
+          <button type="button" id="cancel">Cancel</button><button class="solid" id="go">Start scan</button>
+        </div>
+      </form>
+    </dialog>
+    <script id="data" type="application/json">
+      DATA_SLOT
+    </script>
+    <script>
+      HAR_SLOT
+    </script>
+    <script>
+      JS_SLOT
+    </script>
+  </body>
 </html>
